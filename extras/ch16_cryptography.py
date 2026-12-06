@@ -5,9 +5,8 @@
 # 外部ライブラリ（pip install cryptography）
 import secrets
 from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import (
-    ed25519,
-)
+from cryptography.hazmat.primitives.asymmetric \
+    import ed25519
 from cryptography.hazmat.primitives.ciphers import (
     aead,
 )
