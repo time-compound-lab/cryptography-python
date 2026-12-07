@@ -196,7 +196,7 @@ def kem_decrypt(s, ct):
     u, v = ct
     su = dot_poly(s, u)
     w = [(x - y) % KQ for x, y in zip(v, su)]
-    return [1 if KQ // 4 < x < 3 * KQ // 4 else 0
+    return [1 if KQ // 4 < x <= 3 * KQ // 4 else 0
             for x in w]
 
 

@@ -32,7 +32,8 @@ except InvalidTag:
 derived = hkdf.HKDF(
     algorithm=hashes.SHA256(), length=32,
     # salt は相手と同じ値を使う（公開してよい）。
-    # ECDH の出力のように一様なら None でよい
+    # None（全部 0）も可。ECDH の出力も
+    # Extract を通せば一様な鍵になる
     salt=None, info=b"app-enc-v1",
 ).derive(b"shared-secret-material")
 
