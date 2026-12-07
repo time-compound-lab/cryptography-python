@@ -45,8 +45,8 @@ def rotr(x, n):
     return ((x >> n) | (x << (32 - n))) & M32
 
 
-def compress(state, block):
-    """SHA-256 の圧縮関数：64 バイトを内部状態に混ぜる"""
+def expand(block):
+    """64 バイトを 64 個の数に広げる（展開）"""
     w = [int.from_bytes(block[i:i + 4], "big")
          for i in range(0, 64, 4)]
     for i in range(16, 64):
@@ -55,6 +55,12 @@ def compress(state, block):
         s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >> 10)
         v = w[i - 16] + s0 + w[i - 7] + s1
         w.append(v & M32)
+    return w
+
+
+def compress(state, block):
+    """SHA-256 の圧縮関数：64 バイトを内部状態に混ぜる"""
+    w = expand(block)
     a, b, c, d, e, f, g, h = state
     for i in range(64):
         s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
@@ -261,6 +267,10 @@ print(tag.hex())
 
 def gcm_decrypt(key, iv, ct, tag, aad=b""):
     """タグが合わなければ、復号せずに None を返す"""
+    assert len(iv) == 12
+    # 短いタグは偽造しやすい
+    if len(tag) != 16:
+        return None
     h = aes_encrypt(bytes(16), key)
     h = int.from_bytes(h, "big")
     j0 = iv + (1).to_bytes(4, "big")

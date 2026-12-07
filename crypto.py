@@ -1005,8 +1005,8 @@ def rotr(x, n):
     return ((x >> n) | (x << (32 - n))) & M32
 
 
-def compress(state, block):
-    """SHA-256 の圧縮関数：64 バイトを内部状態に混ぜる"""
+def expand(block):
+    """64 バイトを 64 個の数に広げる（展開）"""
     w = [int.from_bytes(block[i:i + 4], "big")
          for i in range(0, 64, 4)]
     for i in range(16, 64):
@@ -1015,6 +1015,12 @@ def compress(state, block):
         s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >> 10)
         v = w[i - 16] + s0 + w[i - 7] + s1
         w.append(v & M32)
+    return w
+
+
+def compress(state, block):
+    """SHA-256 の圧縮関数：64 バイトを内部状態に混ぜる"""
+    w = expand(block)
     a, b, c, d, e, f, g, h = state
     for i in range(64):
         s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)
@@ -1221,6 +1227,10 @@ print(tag.hex())
 
 def gcm_decrypt(key, iv, ct, tag, aad=b""):
     """タグが合わなければ、復号せずに None を返す"""
+    assert len(iv) == 12
+    # 短いタグは偽造しやすい
+    if len(tag) != 16:
+        return None
     h = aes_encrypt(bytes(16), key)
     h = int.from_bytes(h, "big")
     j0 = iv + (1).to_bytes(4, "big")
@@ -1961,13 +1971,15 @@ def point_bytes(P):
 def sign(msg, d):
     """ECDSA の署名。k を秘密鍵とメッセージから作る"""
     secret = d.to_bytes(32, "big")
+    # hmac_sha256 は 7.5 節、to_int は 10.2 節
     k = to_int(hmac_sha256(secret, msg))
+    # ecdsa_sign は 11.5 節、SECP_N は 11.3 節
     return ecdsa_sign(msg, d, k % (SECP_N - 1) + 1)
 
 
 def keypair(rng):
     d = rng.randrange(1, SECP_N)
-    return d, mul(d)
+    return d, mul(d)   # mul: 11.3 節
 
 
 # ── 12.2 証明書 ────────
@@ -2370,6 +2382,59 @@ for trial in range(5):
 print(f"いちばん大きな誤差 {worst}、許される上限 {KQ // 4}")
 
 
+# 上の鍵の共有の例の ct を使う
+u, v = ct
+bad = (u, [(v[0] + 1) % KQ] + v[1:])
+print("K-PKE、同じビット:",
+      kem_decrypt(sk, bad) == kem_decrypt(sk, ct))
+
+
+def kem_bytes(ct):
+    """暗号文をバイト列に（係数 1 つを 2 バイト）"""
+    u, v = ct
+    return b"".join(x.to_bytes(2, "big")
+                    for p in u + [v] for x in p)
+
+
+def to_bits(m):
+    return [(m[i // 8] >> (i % 8)) & 1
+            for i in range(KN)]
+
+
+def from_bits(bits):
+    return bytes(sum(bits[8 * i + j] << j
+                     for j in range(8))
+                 for i in range(32))
+
+
+def fo_encaps(pk, rng):
+    m = rng.randbytes(32)
+    # 乱数を m のハッシュから：同じ m なら同じ ct
+    coins = random.Random(sha256(m))
+    ct = kem_encrypt(pk, to_bits(m), coins)
+    return ct, sha256(m + kem_bytes(ct))
+
+
+def fo_decaps(pk, sk, z, ct):
+    m = from_bits(kem_decrypt(sk, ct))
+    coins = random.Random(sha256(m))
+    if kem_encrypt(pk, to_bits(m), coins) == ct:
+        return sha256(m + kem_bytes(ct))
+    # 暗黙的拒否：でたらめに見える鍵を返す
+    return sha256(z + kem_bytes(ct))
+
+
+z = rng.randbytes(32)   # ボブの拒否用の種
+ct2, k_alice = fo_encaps(pk, rng)
+k_bob = fo_decaps(pk, sk, z, ct2)
+print("同じ鍵:", k_bob == k_alice)
+
+u, v = ct2
+bad = (u, [(v[0] + 1) % KQ] + v[1:])
+k_bad = fo_decaps(pk, sk, z, bad)
+print("改ざん後も同じ鍵:", k_bad == k_alice)
+
+
 # ==================================================
 # 第15章 ゼロ知識証明
 # ==================================================
@@ -2383,7 +2448,7 @@ def add(P, Q):
 
 
 def schnorr_round(x, X, rng, cheat=False):
-    """シュノアの識別を 1 回行い、通ったかを返す"""
+    """シュノアの識別を 1 回行い、合否を返す"""
     # x を知らないペギー
     if cheat:
         guess_c = rng.randrange(SECP_N)
@@ -2419,7 +2484,7 @@ print(f"x を知らない人 5 回中 {liar} 回通った")
 
 
 def simulate(X, rng):
-    """x を知らずに、本物と見分けのつかないやり取りを作る"""
+    """x を知らずに本物そっくりのやり取りを作る"""
     c = rng.randrange(SECP_N)
     s = rng.randrange(SECP_N)
     # sG - cX

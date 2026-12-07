@@ -4,16 +4,11 @@
 """
 # 外部ライブラリ（pip install cryptography）
 import secrets
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric \
-    import ed25519
 from cryptography.hazmat.primitives.ciphers import (
     aead,
 )
-from cryptography.hazmat.primitives.kdf import hkdf
 from cryptography.exceptions import InvalidTag
 
-# 1. 認証付き暗号（AES-256-GCM + AAD）
 key = aead.AESGCM.generate_key(bit_length=256)
 gcm = aead.AESGCM(key)
 # 毎回新しい 96 bit のノンス
@@ -28,7 +23,11 @@ except InvalidTag:
     # 改ざん・鍵違い。理由は相手に返さない
     pt = None
 
-# 2. 共有秘密からの鍵導出（HKDF-SHA256）
+
+# 外部ライブラリ（pip install cryptography）
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf import hkdf
+
 derived = hkdf.HKDF(
     algorithm=hashes.SHA256(), length=32,
     # salt は相手と同じ値を使う（公開してよい）。
@@ -37,7 +36,11 @@ derived = hkdf.HKDF(
     salt=None, info=b"app-enc-v1",
 ).derive(b"shared-secret-material")
 
-# 3. 決定論的署名（Ed25519）
+
+# 外部ライブラリ（pip install cryptography）
+from cryptography.hazmat.primitives.asymmetric \
+    import ed25519
+
 sk = ed25519.Ed25519PrivateKey.generate()
 sig = sk.sign(b"pay bob 100 yen")
 sk.public_key().verify(sig, b"pay bob 100 yen")

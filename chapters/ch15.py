@@ -13,7 +13,7 @@ def add(P, Q):
 
 
 def schnorr_round(x, X, rng, cheat=False):
-    """シュノアの識別を 1 回行い、通ったかを返す"""
+    """シュノアの識別を 1 回行い、合否を返す"""
     # x を知らないペギー
     if cheat:
         guess_c = rng.randrange(SECP_N)
@@ -49,7 +49,7 @@ print(f"x を知らない人 5 回中 {liar} 回通った")
 
 
 def simulate(X, rng):
-    """x を知らずに、本物と見分けのつかないやり取りを作る"""
+    """x を知らずに本物そっくりのやり取りを作る"""
     c = rng.randrange(SECP_N)
     s = rng.randrange(SECP_N)
     # sG - cX

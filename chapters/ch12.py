@@ -17,13 +17,15 @@ def point_bytes(P):
 def sign(msg, d):
     """ECDSA の署名。k を秘密鍵とメッセージから作る"""
     secret = d.to_bytes(32, "big")
+    # hmac_sha256 は 7.5 節、to_int は 10.2 節
     k = to_int(hmac_sha256(secret, msg))
+    # ecdsa_sign は 11.5 節、SECP_N は 11.3 節
     return ecdsa_sign(msg, d, k % (SECP_N - 1) + 1)
 
 
 def keypair(rng):
     d = rng.randrange(1, SECP_N)
-    return d, mul(d)
+    return d, mul(d)   # mul: 11.3 節
 
 
 # ── 12.2 証明書 ────────

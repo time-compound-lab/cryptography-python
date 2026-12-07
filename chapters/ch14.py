@@ -233,3 +233,56 @@ for trial in range(5):
         err = abs(centered(x - target, KQ))
         worst = max(worst, err)
 print(f"いちばん大きな誤差 {worst}、許される上限 {KQ // 4}")
+
+
+# 上の鍵の共有の例の ct を使う
+u, v = ct
+bad = (u, [(v[0] + 1) % KQ] + v[1:])
+print("K-PKE、同じビット:",
+      kem_decrypt(sk, bad) == kem_decrypt(sk, ct))
+
+
+def kem_bytes(ct):
+    """暗号文をバイト列に（係数 1 つを 2 バイト）"""
+    u, v = ct
+    return b"".join(x.to_bytes(2, "big")
+                    for p in u + [v] for x in p)
+
+
+def to_bits(m):
+    return [(m[i // 8] >> (i % 8)) & 1
+            for i in range(KN)]
+
+
+def from_bits(bits):
+    return bytes(sum(bits[8 * i + j] << j
+                     for j in range(8))
+                 for i in range(32))
+
+
+def fo_encaps(pk, rng):
+    m = rng.randbytes(32)
+    # 乱数を m のハッシュから：同じ m なら同じ ct
+    coins = random.Random(sha256(m))
+    ct = kem_encrypt(pk, to_bits(m), coins)
+    return ct, sha256(m + kem_bytes(ct))
+
+
+def fo_decaps(pk, sk, z, ct):
+    m = from_bits(kem_decrypt(sk, ct))
+    coins = random.Random(sha256(m))
+    if kem_encrypt(pk, to_bits(m), coins) == ct:
+        return sha256(m + kem_bytes(ct))
+    # 暗黙的拒否：でたらめに見える鍵を返す
+    return sha256(z + kem_bytes(ct))
+
+
+z = rng.randbytes(32)   # ボブの拒否用の種
+ct2, k_alice = fo_encaps(pk, rng)
+k_bob = fo_decaps(pk, sk, z, ct2)
+print("同じ鍵:", k_bob == k_alice)
+
+u, v = ct2
+bad = (u, [(v[0] + 1) % KQ] + v[1:])
+k_bad = fo_decaps(pk, sk, z, bad)
+print("改ざん後も同じ鍵:", k_bad == k_alice)
