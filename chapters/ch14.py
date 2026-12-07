@@ -215,7 +215,7 @@ back = bytes(sum(got[8 * i + j] << j
 print("同じ 256 ビットを共有:", back == secret)
 print("共通の鍵", sha256(secret).hex()[:32], "…")
 
-# 係数は 12 ビットで足りる
+# q = 3329 < 2^12 なので、係数は 12 ビット
 size_t = KK * KN * 12 // 8
 print(f"t は {size_t} バイト")
 print(f"A を 32 バイトの種から作れば、公開鍵は "

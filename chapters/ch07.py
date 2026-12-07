@@ -259,9 +259,6 @@ print(ct.hex())
 print(tag.hex())
 
 
-import hmac
-
-
 def gcm_decrypt(key, iv, ct, tag, aad=b""):
     """タグが合わなければ、復号せずに None を返す"""
     h = aes_encrypt(bytes(16), key)
@@ -289,6 +286,8 @@ print(xor(c1, c2) == xor(p1, p2))
 
 
 def gf128_pow(x, e):
+    """GF(2^128) で x の e 乗（繰り返し 2 乗法）"""
+    # この体の 1（ビットが逆向きなので最上位）
     r = 1 << 127
     while e:
         if e & 1:

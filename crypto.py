@@ -80,11 +80,11 @@ def chi2(text):
 
 
 secret = caesar(PLAIN, 11)
-print(secret[:44])
+print(secret[:32])
 ranked = sorted((chi2(caesar(secret, -k)), k)
                 for k in range(26))
 for val, k in ranked[:3]:
-    head = caesar(secret, -k)[:24]
+    head = caesar(secret, -k)[:15]
     print(f"鍵 {k:2}  カイ二乗 {val:7.1f}  {head}")
 
 
@@ -437,12 +437,12 @@ def untemper(y):
     y ^= (y << 15) & 0xEFC60000
     x = y
     # 左へ 7 ずらした XOR を戻す
-    for _ in range(5):
+    for _ in range(4):
         x = y ^ ((x << 7) & 0x9D2C5680)
     y = x & 0xFFFFFFFF
     x = y
     # y ^= y >> 11 を戻す
-    for _ in range(3):
+    for _ in range(2):
         x = y ^ (x >> 11)
     return x & 0xFFFFFFFF
 
@@ -1219,9 +1219,6 @@ print(ct.hex())
 print(tag.hex())
 
 
-import hmac
-
-
 def gcm_decrypt(key, iv, ct, tag, aad=b""):
     """タグが合わなければ、復号せずに None を返す"""
     h = aes_encrypt(bytes(16), key)
@@ -1249,6 +1246,8 @@ print(xor(c1, c2) == xor(p1, p2))
 
 
 def gf128_pow(x, e):
+    """GF(2^128) で x の e 乗（繰り返し 2 乗法）"""
+    # この体の 1（ビットが逆向きなので最上位）
     r = 1 << 127
     while e:
         if e & 1:
@@ -1389,7 +1388,9 @@ p = 23
 for g in [2, 3, 5, 22]:
     k = order(g, p)
     seq = [pow(g, i, p) for i in range(1, k + 1)]
-    shown = seq if k < p - 1 else "1〜22 を全部通る"
+    shown = " ".join(map(str, seq))
+    if k == p - 1:
+        shown = "1〜22 を全部通る"
     print(f"g={g:2}  位数 {k:2}  {shown}")
 
 
@@ -2059,7 +2060,8 @@ for label, Y2, cert2, sig2 in attempts:
         client_finish(x, X, Y2, cert2, sig2, BANK)
         print(label, "通ってしまった")
     except ValueError as err:
-        print(label, f"見破った：{err}")
+        print(label, "→ 見破った")
+        print("  理由：", err)
 
 
 # ==================================================
@@ -2348,7 +2350,7 @@ back = bytes(sum(got[8 * i + j] << j
 print("同じ 256 ビットを共有:", back == secret)
 print("共通の鍵", sha256(secret).hex()[:32], "…")
 
-# 係数は 12 ビットで足りる
+# q = 3329 < 2^12 なので、係数は 12 ビット
 size_t = KK * KN * 12 // 8
 print(f"t は {size_t} バイト")
 print(f"A を 32 バイトの種から作れば、公開鍵は "
@@ -2458,6 +2460,8 @@ def schnorr_verify(msg, sig, X):
     R, s = sig
     # 第11章の ecdsa_verify と同じく、届いた値を先に確かめる
     if R is INF or not on_curve(R):
+        return False
+    if X is INF or not on_curve(X):
         return False
     if not 0 < s < SECP_N:
         return False

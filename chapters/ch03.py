@@ -81,12 +81,12 @@ def untemper(y):
     y ^= (y << 15) & 0xEFC60000
     x = y
     # 左へ 7 ずらした XOR を戻す
-    for _ in range(5):
+    for _ in range(4):
         x = y ^ ((x << 7) & 0x9D2C5680)
     y = x & 0xFFFFFFFF
     x = y
     # y ^= y >> 11 を戻す
-    for _ in range(3):
+    for _ in range(2):
         x = y ^ (x >> 11)
     return x & 0xFFFFFFFF
 

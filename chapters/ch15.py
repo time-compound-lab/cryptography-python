@@ -91,6 +91,8 @@ def schnorr_verify(msg, sig, X):
     # 第11章の ecdsa_verify と同じく、届いた値を先に確かめる
     if R is INF or not on_curve(R):
         return False
+    if X is INF or not on_curve(X):
+        return False
     if not 0 < s < SECP_N:
         return False
     c = to_int(sha256(point_bytes(R) + point_bytes(X)

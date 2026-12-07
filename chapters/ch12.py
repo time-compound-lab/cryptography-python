@@ -116,4 +116,5 @@ for label, Y2, cert2, sig2 in attempts:
         client_finish(x, X, Y2, cert2, sig2, BANK)
         print(label, "通ってしまった")
     except ValueError as err:
-        print(label, f"見破った：{err}")
+        print(label, "→ 見破った")
+        print("  理由：", err)

@@ -74,11 +74,11 @@ def chi2(text):
 
 
 secret = caesar(PLAIN, 11)
-print(secret[:44])
+print(secret[:32])
 ranked = sorted((chi2(caesar(secret, -k)), k)
                 for k in range(26))
 for val, k in ranked[:3]:
-    head = caesar(secret, -k)[:24]
+    head = caesar(secret, -k)[:15]
     print(f"鍵 {k:2}  カイ二乗 {val:7.1f}  {head}")
 
 

@@ -31,7 +31,9 @@ except InvalidTag:
 # 2. 共有秘密からの鍵導出（HKDF-SHA256）
 derived = hkdf.HKDF(
     algorithm=hashes.SHA256(), length=32,
-    salt=secrets.token_bytes(16), info=b"app-enc-v1",
+    # salt は相手と同じ値を使う（公開してよい）。
+    # ECDH の出力のように一様なら None でよい
+    salt=None, info=b"app-enc-v1",
 ).derive(b"shared-secret-material")
 
 # 3. 決定論的署名（Ed25519）

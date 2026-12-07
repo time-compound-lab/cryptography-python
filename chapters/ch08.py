@@ -107,7 +107,9 @@ p = 23
 for g in [2, 3, 5, 22]:
     k = order(g, p)
     seq = [pow(g, i, p) for i in range(1, k + 1)]
-    shown = seq if k < p - 1 else "1〜22 を全部通る"
+    shown = " ".join(map(str, seq))
+    if k == p - 1:
+        shown = "1〜22 を全部通る"
     print(f"g={g:2}  位数 {k:2}  {shown}")
 
 
