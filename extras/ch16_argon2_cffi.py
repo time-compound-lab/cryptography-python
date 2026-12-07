@@ -5,6 +5,7 @@
 # 外部ライブラリ（pip install argon2-cffi）
 from argon2 import PasswordHasher
 
-ph = PasswordHasher()            # Argon2id（既定）
+# Argon2id（既定）
+ph = PasswordHasher()
 stored = ph.hash("correct-horse-battery-staple")
 ph.verify(stored, "correct-horse-battery-staple")

@@ -66,7 +66,8 @@ print(rsa_verify(b"pay bob 900 yen", sig, N, E))
 # ── 10.4 教科書どおりの RSA を破る ────────
 
 
-answer = pow(to_int(b"no"), E, N)       # 送られた暗号文
+# 送られた暗号文
+answer = pow(to_int(b"no"), E, N)
 for guess in [b"yes", b"no"]:
     if pow(to_int(guess), E, N) == answer:
         print("中身は", guess)
@@ -85,8 +86,10 @@ cube = crt(cts, [k[0] for k in keys])
 print(to_bytes(icbrt(cube))[:40])
 
 
-c = pow(100, E, N)                      # 「100 円払う」
-c2 = c * pow(2, E, N) % N       # イブが書き換える
+# 「100 円払う」
+c = pow(100, E, N)
+# イブが書き換える
+c2 = c * pow(2, E, N) % N
 print(pow(c2, D, N))
 
 
@@ -104,14 +107,19 @@ def convergents(a, b):
         yield h1, k1
 
 
+print(list(convergents(17, 3120)))
+
+
 def wiener(e, n):
     """d が小さすぎる RSA の鍵から、d を求める"""
     for k, d in convergents(e, n):
         if k == 0 or (e * d - 1) % k:
             continue
         phi_n = (e * d - 1) // k
-        s = n - phi_n + 1               # = p + q
-        disc = s * s - 4 * n            # (p - q)^2
+        # = p + q
+        s = n - phi_n + 1
+        # (p - q)^2
+        disc = s * s - 4 * n
         root = math.isqrt(max(disc, 0))
         if disc >= 0 and root * root == disc:
             return d
@@ -122,7 +130,8 @@ rng = random.Random(26)
 p, q = random_prime(512, rng), random_prime(512, rng)
 nw, phw = p * q, (p - 1) * (q - 1)
 while True:
-    dw = rng.getrandbits(250) | 1       # 小さすぎる d
+    # 小さすぎる d
+    dw = rng.getrandbits(250) | 1
     if math.gcd(dw, phw) == 1:
         break
 ew = pow(dw, -1, phw)
@@ -134,7 +143,8 @@ print("公開鍵だけから d を当てた:", wiener(ew, nw) == dw)
 # ── 10.6 OAEP：でたらめを混ぜて詰める ────────
 
 
-H_LEN = 32                      # SHA-256 の長さ
+# SHA-256 の長さ
+H_LEN = 32
 
 
 def mgf1(seed, length):

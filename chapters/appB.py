@@ -104,15 +104,18 @@ b = aes_no_shift(bytes([1]) + bytes(15), k)
 print([i for i in range(16) if a[i] != b[i]])
 
 
-k = bytes.fromhex("2b7e151628aed2a6abf7158809cf4f3c")
-p = bytes.fromhex("3243f6a8885a308d313198a2e0370734")
+k = bytes.fromhex("2b7e151628aed2a6"
+                  "abf7158809cf4f3c")
+p = bytes.fromhex("3243f6a8885a308d"
+                  "313198a2e0370734")
 print(aes_encrypt(p, k).hex())
 
 
 # ── 第6章 ────────
 
 
-n0 = bytes(8)                       # 同じノンスを 2 回
+# 同じノンスを 2 回
+n0 = bytes(8)
 c1 = ctr_xor(MSG1, IMG_KEY, n0)
 c2 = ctr_xor(MSG2, IMG_KEY, n0)
 print(xor(c1, c2) == xor(MSG1, MSG2))
@@ -169,10 +172,13 @@ for n in [561, 1105, 1729]:
 
 
 nk, ek, dk = rsa_keygen(1024, random.Random(40))
-s1 = pow(6, dk, nk)             # 6 への署名
-s2 = pow(7, dk, nk)             # 7 への署名
+# 6 への署名
+s1 = pow(6, dk, nk)
+# 7 への署名
+s2 = pow(7, dk, nk)
 s12 = s1 * s2 % nk
-print(pow(s12, ek, nk) == 42)   # 42 への署名になる
+# 42 への署名になる
+print(pow(s12, ek, nk) == 42)
 
 
 for bits in [250, 254, 258, 300]:
@@ -204,7 +210,8 @@ print(ecdsa_verify(msg11, (r_, SECP_N - s_), PUB))
 # ── 第12章 ────────
 
 
-stolen = make_cert(BANK, EVE_PUB, CA_KEY)  # 盗んだ鍵
+# 盗んだ鍵
+stolen = make_cert(BANK, EVE_PUB, CA_KEY)
 try:
     client_finish(x, X, EVE_Y, stolen, eve_sig, BANK)
     print("偽の証明書が通ってしまった")
@@ -247,8 +254,10 @@ def sign_no_x(msg, x, rng):
 
 R, s1, c = sign_no_x(b"hello", PEGGY_X, rng)
 t = 12345
-X2 = add(PEGGY_PUB, mul(t))         # 別の公開鍵
-s2 = (s1 + c * t) % SECP_N          # 秘密鍵なしで作る
+# 別の公開鍵
+X2 = add(PEGGY_PUB, mul(t))
+# 秘密鍵なしで作る
+s2 = (s1 + c * t) % SECP_N
 print(mul(s2) == add(R, mul(c, X2)))
 
 
@@ -270,7 +279,8 @@ print(schnorr_verify(b"hi", sig, PEGGY_PUB),
 # ── 第16章 ────────
 
 
-target = sha256(b"7391")            # 漏れたハッシュ値
+# 漏れたハッシュ値
+target = sha256(b"7391")
 for i in range(10000):
     guess = f"{i:04d}".encode()
     if sha256(guess) == target:

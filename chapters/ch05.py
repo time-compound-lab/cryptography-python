@@ -12,10 +12,13 @@ def gmul(a, b):
     p = 0
     while b:
         if b & 1:
-            p ^= a              # a を足す
-        a <<= 1                 # a に x を掛ける
+            # a を足す
+            p ^= a
+        # a に x を掛ける
+        a <<= 1
         if a & 0x100:
-            a ^= 0x11B      # 8 次の項 → m(x) を引く
+            # 8 次の項 → m(x) を引く
+            a ^= 0x11B
         b >>= 1
     return p
 
@@ -105,9 +108,12 @@ def expand_key(key):
     for i in range(4, 44):
         t = list(w[i - 1])
         if i % 4 == 0:
-            t = t[1:] + t[:1]           # 1 バイト回す
-            t = [S_AES[b] for b in t]   # S 箱
-            t[0] ^= RCON[i // 4 - 1]    # 段ごとの定数
+            # 1 バイト回す
+            t = t[1:] + t[:1]
+            # S 箱
+            t = [S_AES[b] for b in t]
+            # 段ごとの定数
+            t[0] ^= RCON[i // 4 - 1]
         w.append([a ^ b for a, b in zip(w[i - 4], t)])
     return [sum(w[4 * r:4 * r + 4], [])
             for r in range(11)]
@@ -130,6 +136,16 @@ def aes_encrypt(block, key):
     return bytes(s)
 
 
+# FIPS 197 付録 C.1 のテストベクタ
+# 00 01 02 ... 0f
+key = bytes(range(16))
+pt = bytes.fromhex("0011223344556677"
+                   "8899aabbccddeeff")
+ct = aes_encrypt(pt, key)
+print("暗号文", ct.hex())
+print("標準  ", "69c4e0d86a7b0430d8cdb78070b4c55a")
+
+
 def aes_decrypt(block, key):
     """AES-128 で 16 バイトを復号する（暗号化の逆順）"""
     assert len(block) == 16 and len(key) == 16
@@ -144,12 +160,6 @@ def aes_decrypt(block, key):
     return bytes(s)
 
 
-# FIPS 197 付録 C.1 のテストベクタ
-key = bytes(range(16))      # 00 01 02 ... 0f
-pt = bytes.fromhex("00112233445566778899aabbccddeeff")
-ct = aes_encrypt(pt, key)
-print("暗号文", ct.hex())
-print("標準  ", "69c4e0d86a7b0430d8cdb78070b4c55a")
 print("復号  ", aes_decrypt(ct, key).hex())
 
 

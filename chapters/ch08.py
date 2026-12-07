@@ -27,7 +27,8 @@ def modinv(a, n):
 
 print(egcd(240, 46))
 print(modinv(17, 3120), 17 * modinv(17, 3120) % 3120)
-print(pow(17, -1, 3120))    # Python 3.8 からは pow でも
+# Python 3.8 からは pow でも
+print(pow(17, -1, 3120))
 
 
 # ── 8.3 大きなべき乗を速く ────────
@@ -38,15 +39,19 @@ def power(a, e, n):
     result = 1
     a %= n
     while e:
-        if e & 1:           # このビットが 1 なら掛ける
+        # このビットが 1 なら掛ける
+        if e & 1:
             result = result * a % n
-        a = a * a % n       # a, a^2, a^4, a^8, ...
+        # a, a^2, a^4, a^8, ...
+        a = a * a % n
         e >>= 1
     return result
 
 
-n = 2 ** 127 - 1                # 39 桁の素数
-e = 10 ** 100                   # 101 桁の指数
+# 39 桁の素数
+n = 2 ** 127 - 1
+# 101 桁の指数
+e = 10 ** 100
 print(power(3, e, n) == pow(3, e, n))
 print(f"掛け算の回数 およそ {2 * e.bit_length()} 回")
 
@@ -113,12 +118,14 @@ def is_probable_prime(n, rounds=40, rng=None):
     """ミラー＝ラビン判定法（誤り 4^-rounds 以下）"""
     if n < 2:
         return False
-    for p in PRIMES[:20]:   # 第7章で作った小さい素数で割る
+    # 第7章で作った小さい素数で割る
+    for p in PRIMES[:20]:
         if n % p == 0:
             return n == p
     rng = rng or random.Random(0)
     d, s = n - 1, 0
-    while d % 2 == 0:       # n - 1 = 2^s × d に分ける
+    # n - 1 = 2^s × d に分ける
+    while d % 2 == 0:
         d //= 2
         s += 1
     for _ in range(rounds):
@@ -130,15 +137,18 @@ def is_probable_prime(n, rounds=40, rng=None):
             x = x * x % n
             if x == n - 1:
                 break
-        else:               # break せずに終わったとき実行
-            return False            # 確かに合成数
-    return True                     # たぶん素数
+        else:
+            # break せずに終わった＝確かに合成数
+            return False
+    # たぶん素数
+    return True
 
 
 def random_prime(bits, rng):
     """bits ビットの（たぶん）素数を作る"""
     while True:
-        top = 1 << (bits - 1)   # 最上位のビット
+        # 最上位のビット
+        top = 1 << (bits - 1)
         n = rng.getrandbits(bits) | top | 1
         if is_probable_prime(n):
             return n

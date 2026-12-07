@@ -14,7 +14,8 @@
 
 import string
 
-ALPHA = string.ascii_lowercase      # "abc...z"
+# "abc...z"
+ALPHA = string.ascii_lowercase
 
 
 def caesar(text, k):
@@ -160,7 +161,8 @@ def climb(ct, start, rng, steps=4000):
     key = dict(start)
     best = score(subst(ct, key))
     for _ in range(steps):
-        a, b = rng.sample(ALPHA, 2)   # 平文側の 2 文字
+        # 平文側の 2 文字
+        a, b = rng.sample(ALPHA, 2)
         inv = {v: k for k, v in key.items()}
         trial = dict(key)
         trial[inv[a]], trial[inv[b]] = b, a
@@ -199,7 +201,8 @@ def vigenere(text, key, sign=1):
         if c in ALPHA:
             k = ALPHA.index(key[i % len(key)])
             out.append(caesar(c, sign * k))
-            i += 1          # 英字のときだけ鍵を進める
+            # 英字のときだけ鍵を進める
+            i += 1
         else:
             out.append(c)
     return "".join(out)
@@ -279,8 +282,10 @@ for L in (6, 13, 26):
 # ── 2.5 機械で鍵を長くする：エニグマ ────────
 
 
-UPPER = string.ascii_uppercase      # "ABC...Z"
-ROTORS = {          # 配線と、切り欠きの位置
+# "ABC...Z"
+UPPER = string.ascii_uppercase
+# 配線と、切り欠きの位置
+ROTORS = {
     "I":   ("EKMFLGDQVZNTOWYHXUSPAIBRCJ", "Q"),
     "II":  ("AJDKSIRUXBLHWTMCQGZNPYFVOE", "E"),
     "III": ("BDFHJLCPRTXVZNYEIWGAKMUSQO", "V"),
@@ -289,7 +294,8 @@ REFLECTOR_B = "YRUHQSLDPXNGOKMIEBFZCWVJAT"
 
 def through(x, wiring, p, back=False):
     """回転位置 p のローターに、接点 x から電気を通す"""
-    c = (x + p) % 26        # ローター側の接点
+    # ローター側の接点
+    c = (x + p) % 26
     if back:
         return (wiring.index(UPPER[c]) - p) % 26
     return (UPPER.index(wiring[c]) - p) % 26
@@ -297,11 +303,13 @@ def through(x, wiring, p, back=False):
 def press(x, rotors, pos):
     """キー x を押したとき、電気が通る接点の番号の並び"""
     path = [x]
-    for i in (2, 1, 0):                 # 右→中→左
+    # 右→中→左
+    for i in (2, 1, 0):
         x = through(path[-1], rotors[i], pos[i])
         path.append(x)
     path.append(UPPER.index(REFLECTOR_B[path[-1]]))
-    for i in (0, 1, 2):                 # 左→中→右と戻る
+    # 左→中→右と戻る
+    for i in (0, 1, 2):
         x = through(path[-1], rotors[i], pos[i], True)
         path.append(x)
     return path
@@ -310,7 +318,8 @@ def press(x, rotors, pos):
 def step(pos, notch):
     """キーを押す直前に、ローターを回す"""
     left, mid, right = pos
-    if mid == notch[1]:                 # 二重送り
+    # 二重送り
+    if mid == notch[1]:
         left, mid = left + 1, mid + 1
     elif right == notch[2]:
         mid += 1
@@ -377,7 +386,8 @@ MSG1 = b"meet me at the north gate at nine tonight"
 MSG2 = b"the shipment arrives at the harbor monday"
 MSG3 = b"nothing to report, everything is quiet ok"
 msg = MSG1
-otp_key = secrets.token_bytes(len(msg))  # でたらめな鍵
+# でたらめな鍵
+otp_key = secrets.token_bytes(len(msg))
 ct = xor(msg, otp_key)
 print(len(msg), "バイト")
 print(xor(ct, otp_key).decode())
@@ -387,7 +397,8 @@ print(xor(ct, otp_key).decode())
 
 
 for g in [MSG1, MSG2, MSG3]:
-    fake_key = xor(ct, g)           # この平文になる鍵
+    # この平文になる鍵
+    fake_key = xor(ct, g)
     print(xor(ct, fake_key).decode())
 
 
@@ -395,11 +406,14 @@ for g in [MSG1, MSG2, MSG3]:
 
 
 m1, m2 = MSG1, MSG2
-key = random.Random(3).randbytes(len(m1))  # 1 本の鍵を
-c1 = xor(m1, key)                       # 2 回使った
+# 1 本の鍵を
+key = random.Random(3).randbytes(len(m1))
+# 2 回使った
+c1 = xor(m1, key)
 c2 = xor(m2, key)
 
-both = xor(c1, c2)          # m1 xor m2（鍵が消える）
+# m1 xor m2（鍵が消える）
+both = xor(c1, c2)
 crib = b" the "
 readable = set(b"abcdefghijklmnopqrstuvwxyz ")
 for i in range(len(both) - len(crib) + 1):
@@ -413,7 +427,8 @@ for i in range(len(both) - len(crib) + 1):
 
 server = random.Random(2026)
 tokens = [server.getrandbits(32) for _ in range(624)]
-secret_key = server.getrandbits(128)  # イブには見えない
+# イブには見えない
+secret_key = server.getrandbits(128)
 
 
 def untemper(y):
@@ -421,11 +436,13 @@ def untemper(y):
     y ^= y >> 18
     y ^= (y << 15) & 0xEFC60000
     x = y
-    for _ in range(5):      # 左へ 7 ずらした XOR を戻す
+    # 左へ 7 ずらした XOR を戻す
+    for _ in range(5):
         x = y ^ ((x << 7) & 0x9D2C5680)
     y = x & 0xFFFFFFFF
     x = y
-    for _ in range(3):          # y ^= y >> 11 を戻す
+    # y ^= y >> 11 を戻す
+    for _ in range(3):
         x = y ^ (x >> 11)
     return x & 0xFFFFFFFF
 
@@ -475,7 +492,8 @@ def spn_encrypt(p, keys, rounds=4):
     x = p
     for r in range(rounds - 1):
         x = perm(sub(x ^ keys[r]))
-    x = sub(x ^ keys[rounds - 1])  # 最後は並べ替えない
+    # 最後は並べ替えない
+    x = sub(x ^ keys[rounds - 1])
     return x ^ keys[rounds]
 
 
@@ -566,7 +584,8 @@ def nib(x, i):
 
 votes = Counter()
 for c1, c2 in pairs:
-    if (c1 ^ c2) & 0xF0F0:   # 1・3 番目に差 → 捨てる
+    # 1・3 番目に差 → 捨てる
+    if (c1 ^ c2) & 0xF0F0:
         continue
     for k1 in range(16):
         for k3 in range(16):
@@ -594,10 +613,13 @@ def gmul(a, b):
     p = 0
     while b:
         if b & 1:
-            p ^= a              # a を足す
-        a <<= 1                 # a に x を掛ける
+            # a を足す
+            p ^= a
+        # a に x を掛ける
+        a <<= 1
         if a & 0x100:
-            a ^= 0x11B      # 8 次の項 → m(x) を引く
+            # 8 次の項 → m(x) を引く
+            a ^= 0x11B
         b >>= 1
     return p
 
@@ -687,9 +709,12 @@ def expand_key(key):
     for i in range(4, 44):
         t = list(w[i - 1])
         if i % 4 == 0:
-            t = t[1:] + t[:1]           # 1 バイト回す
-            t = [S_AES[b] for b in t]   # S 箱
-            t[0] ^= RCON[i // 4 - 1]    # 段ごとの定数
+            # 1 バイト回す
+            t = t[1:] + t[:1]
+            # S 箱
+            t = [S_AES[b] for b in t]
+            # 段ごとの定数
+            t[0] ^= RCON[i // 4 - 1]
         w.append([a ^ b for a, b in zip(w[i - 4], t)])
     return [sum(w[4 * r:4 * r + 4], [])
             for r in range(11)]
@@ -712,6 +737,16 @@ def aes_encrypt(block, key):
     return bytes(s)
 
 
+# FIPS 197 付録 C.1 のテストベクタ
+# 00 01 02 ... 0f
+key = bytes(range(16))
+pt = bytes.fromhex("0011223344556677"
+                   "8899aabbccddeeff")
+ct = aes_encrypt(pt, key)
+print("暗号文", ct.hex())
+print("標準  ", "69c4e0d86a7b0430d8cdb78070b4c55a")
+
+
 def aes_decrypt(block, key):
     """AES-128 で 16 バイトを復号する（暗号化の逆順）"""
     assert len(block) == 16 and len(key) == 16
@@ -726,12 +761,6 @@ def aes_decrypt(block, key):
     return bytes(s)
 
 
-# FIPS 197 付録 C.1 のテストベクタ
-key = bytes(range(16))      # 00 01 02 ... 0f
-pt = bytes.fromhex("00112233445566778899aabbccddeeff")
-ct = aes_encrypt(pt, key)
-print("暗号文", ct.hex())
-print("標準  ", "69c4e0d86a7b0430d8cdb78070b4c55a")
 print("復号  ", aes_decrypt(ct, key).hex())
 
 
@@ -806,14 +835,17 @@ def padlock():
             dist = (dx * dx + dy * dy) ** 0.5
             ring = 18 <= dist <= 28
             if ring and y <= 46:
-                img[y * W + x] = 120    # つる
+                # つる
+                img[y * W + x] = 120
             if 32 <= x < 96 and 46 <= y < 88:
-                img[y * W + x] = 40     # 本体
+                # 本体
+                img[y * W + x] = 40
             round_part = dx * dx + (y - 62) ** 2 <= 49
             slot = abs(dx) <= 3 and 62 <= y <= 78
             hole = round_part or slot
             if hole:
-                img[y * W + x] = 240    # 鍵穴
+                # 鍵穴
+                img[y * W + x] = 240
     return bytes(img)
 
 
@@ -836,7 +868,8 @@ def cbc_encrypt(data, key, iv):
     for b in blocks(pad(data)):
         prev = aes_encrypt(xor(b, prev), key)
         out.append(prev)
-    return b"".join(out)            # IV を先頭に付ける
+    # IV を先頭に付ける
+    return b"".join(out)
 
 
 def cbc_decrypt(ct, key):
@@ -898,17 +931,21 @@ print(oracle(CAPTURED))
 
 def recover_block(prev, c):
     """オラクルだけを使って、ブロック c の平文を取り出す"""
-    mid = [0] * BLOCK           # 中間値 d（後ろから）
+    # 中間値 d（後ろから）
+    mid = [0] * BLOCK
     for pos in range(BLOCK - 1, -1, -1):
-        n = BLOCK - pos         # 作りたいパディング
+        # 作りたいパディング
+        n = BLOCK - pos
         for g in range(256):
             f = bytearray(BLOCK)
             for j in range(pos + 1, BLOCK):
-                f[j] = mid[j] ^ n   # 後ろを n に合わせる
+                # 後ろを n に合わせる
+                f[j] = mid[j] ^ n
             f[pos] = g
             if not oracle(bytes(f) + c):
                 continue
-            if pos == BLOCK - 1:  # 偶然の 02 02 を除く
+            # 偶然の 02 02 を除く
+            if pos == BLOCK - 1:
                 f[pos - 1] ^= 1
                 if not oracle(bytes(f) + c):
                     continue
@@ -1041,7 +1078,8 @@ for bits in (16, 20, 24):
 # ── 7.4 秘密の前置きでは MAC にならない ────────
 
 
-MAC_KEY = b"k7#q-server-only"       # サーバーだけが知る
+# サーバーだけが知る
+MAC_KEY = b"k7#q-server-only"
 
 
 def naive_mac(m):
@@ -1055,12 +1093,16 @@ print(msg, tag.hex()[:16], "…")
 
 
 extra = b"&role=admin"
-done = len(MAC_KEY) + len(msg)   # 鍵の長さは分かる
-glue = md_pad(done)              # サーバーの詰め物
-forged = msg + glue + extra      # イブが送るもの
+# 鍵の長さは分かる
+done = len(MAC_KEY) + len(msg)
+# サーバーの詰め物
+glue = md_pad(done)
+# イブが送るもの
+forged = msg + glue + extra
 
 state = [int.from_bytes(tag[i:i + 4], "big")
-         for i in range(0, 32, 4)]  # タグ = 内部状態
+         # タグ = 内部状態
+         for i in range(0, 32, 4)]
 forged_tag = sha256(extra, state, done + len(glue))
 
 print(forged_tag == naive_mac(forged))
@@ -1104,7 +1146,8 @@ def etm_oracle(sealed):
     ct, tag = sealed[:-32], sealed[-32:]
     good = hmac_sha256(TAG_KEY, ct)
     if not hmac.compare_digest(tag, good):
-        return False        # パディングを見る前に捨てる
+        # パディングを見る前に捨てる
+        return False
     cbc_decrypt(ct, ENC_KEY)
     return True
 
@@ -1113,7 +1156,8 @@ def etm_oracle(sealed):
 sealed = seal(COOKIE, random.Random(13).randbytes(16))
 ct, tag = sealed[:-32], sealed[-32:]
 accepted = 0
-for g in range(256):    # 暗号文の 1 バイトを改ざん
+# 暗号文の 1 バイトを改ざん
+for g in range(256):
     tampered = bytearray(ct)
     tampered[-BLOCK - 1] = g
     if bytes(tampered) == ct:
@@ -1121,6 +1165,121 @@ for g in range(256):    # 暗号文の 1 バイトを改ざん
     if etm_oracle(bytes(tampered) + tag):
         accepted += 1
 print(f"受け付けられた改ざん {accepted} / 255")
+
+
+# ── 7.7 認証付き暗号 AES-GCM を作って、ノンスの使い回しで破る ────────
+
+
+R128 = 0xE1 << 120
+
+
+def gf128_mul(x, y):
+    """GF(2^128) の掛け算（GCM のビットの並べ方）"""
+    z = 0
+    for i in range(127, -1, -1):
+        if (x >> i) & 1:
+            z ^= y
+        # y に x を掛ける（右シフトが x 倍）
+        y = (y >> 1) ^ R128 if y & 1 else y >> 1
+    return z
+
+
+def ghash(h, aad, ct):
+    """AAD と暗号文を 16 バイトずつ、h の多項式に"""
+    def blocks(d):
+        d = d + bytes(-len(d) % 16)
+        return [d[i:i + 16]
+                for i in range(0, len(d), 16)]
+    lens = (len(aad) * 8).to_bytes(8, "big") \
+        + (len(ct) * 8).to_bytes(8, "big")
+    y = 0
+    for b in blocks(aad) + blocks(ct) + [lens]:
+        y = gf128_mul(y ^ int.from_bytes(b, "big"), h)
+    return y
+
+
+def gcm_encrypt(key, iv, pt, aad=b""):
+    """AES-GCM（iv は 12 バイト）。暗号文とタグを返す"""
+    assert len(iv) == 12
+    h = aes_encrypt(bytes(16), key)
+    h = int.from_bytes(h, "big")
+    j0 = iv + (1).to_bytes(4, "big")
+    ct = bytearray()
+    for i in range(0, len(pt), 16):
+        ctr = iv + (2 + i // 16).to_bytes(4, "big")
+        ct += xor(pt[i:i + 16], aes_encrypt(ctr, key))
+    s = int.from_bytes(aes_encrypt(j0, key), "big")
+    tag = (ghash(h, aad, ct) ^ s).to_bytes(16, "big")
+    return bytes(ct), tag
+
+
+# SP 800-38D の元になった GCM の仕様書の Test Case 2
+ct, tag = gcm_encrypt(bytes(16), bytes(12), bytes(16))
+print(ct.hex())
+print(tag.hex())
+
+
+import hmac
+
+
+def gcm_decrypt(key, iv, ct, tag, aad=b""):
+    """タグが合わなければ、復号せずに None を返す"""
+    h = aes_encrypt(bytes(16), key)
+    h = int.from_bytes(h, "big")
+    j0 = iv + (1).to_bytes(4, "big")
+    s = int.from_bytes(aes_encrypt(j0, key), "big")
+    good = (ghash(h, aad, ct) ^ s).to_bytes(16, "big")
+    if not hmac.compare_digest(tag, good):
+        return None
+    pt = bytearray()
+    for i in range(0, len(ct), 16):
+        ctr = iv + (2 + i // 16).to_bytes(4, "big")
+        pt += xor(ct[i:i + 16], aes_encrypt(ctr, key))
+    return bytes(pt)
+
+
+GCM_KEY = random.Random(21).randbytes(16)
+iv = random.Random(22).randbytes(12)
+p1 = b"pay 0100 to bob."
+p2 = b"pay 0250 to amy."
+# 同じ鍵で、同じ iv を 2 回使ってしまった
+c1, t1 = gcm_encrypt(GCM_KEY, iv, p1)
+c2, t2 = gcm_encrypt(GCM_KEY, iv, p2)
+print(xor(c1, c2) == xor(p1, p2))
+
+
+def gf128_pow(x, e):
+    r = 1 << 127
+    while e:
+        if e & 1:
+            r = gf128_mul(r, x)
+        x = gf128_mul(x, x)
+        e >>= 1
+    return r
+
+
+def num(b):
+    """16 バイトを 128 ビットの数に"""
+    return int.from_bytes(b, "big")
+
+
+# t1 ^ t2 = (c1 ^ c2)・h^2 から h^2 を求める
+d = num(xor(c1, c2))
+inv = gf128_pow(d, 2**128 - 2)
+h2 = gf128_mul(num(xor(t1, t2)), inv)
+# 2^128 個の元の体では、平方根は 2^127 乗
+h = gf128_pow(h2, 2**127)
+real = num(aes_encrypt(bytes(16), GCM_KEY))
+print("認証用の鍵 h を復元:", h == real)
+
+
+# 残りの仮面 s = E(j0) も、1 通目から求まる
+s = num(t1) ^ ghash(h, b"", c1)
+# 平文 p1 を知っていれば、好きな文に書き換えられる
+fake = b"pay 9999 to eve."
+c3 = xor(c1, xor(p1, fake))
+t3 = (ghash(h, b"", c3) ^ s).to_bytes(16, "big")
+print(gcm_decrypt(GCM_KEY, iv, c3, t3))
 
 
 # ==================================================
@@ -1150,7 +1309,8 @@ def modinv(a, n):
 
 print(egcd(240, 46))
 print(modinv(17, 3120), 17 * modinv(17, 3120) % 3120)
-print(pow(17, -1, 3120))    # Python 3.8 からは pow でも
+# Python 3.8 からは pow でも
+print(pow(17, -1, 3120))
 
 
 # ── 8.3 大きなべき乗を速く ────────
@@ -1161,15 +1321,19 @@ def power(a, e, n):
     result = 1
     a %= n
     while e:
-        if e & 1:           # このビットが 1 なら掛ける
+        # このビットが 1 なら掛ける
+        if e & 1:
             result = result * a % n
-        a = a * a % n       # a, a^2, a^4, a^8, ...
+        # a, a^2, a^4, a^8, ...
+        a = a * a % n
         e >>= 1
     return result
 
 
-n = 2 ** 127 - 1                # 39 桁の素数
-e = 10 ** 100                   # 101 桁の指数
+# 39 桁の素数
+n = 2 ** 127 - 1
+# 101 桁の指数
+e = 10 ** 100
 print(power(3, e, n) == pow(3, e, n))
 print(f"掛け算の回数 およそ {2 * e.bit_length()} 回")
 
@@ -1236,12 +1400,14 @@ def is_probable_prime(n, rounds=40, rng=None):
     """ミラー＝ラビン判定法（誤り 4^-rounds 以下）"""
     if n < 2:
         return False
-    for p in PRIMES[:20]:   # 第7章で作った小さい素数で割る
+    # 第7章で作った小さい素数で割る
+    for p in PRIMES[:20]:
         if n % p == 0:
             return n == p
     rng = rng or random.Random(0)
     d, s = n - 1, 0
-    while d % 2 == 0:       # n - 1 = 2^s × d に分ける
+    # n - 1 = 2^s × d に分ける
+    while d % 2 == 0:
         d //= 2
         s += 1
     for _ in range(rounds):
@@ -1253,15 +1419,18 @@ def is_probable_prime(n, rounds=40, rng=None):
             x = x * x % n
             if x == n - 1:
                 break
-        else:               # break せずに終わったとき実行
-            return False            # 確かに合成数
-    return True                     # たぶん素数
+        else:
+            # break せずに終わった＝確かに合成数
+            return False
+    # たぶん素数
+    return True
 
 
 def random_prime(bits, rng):
     """bits ビットの（たぶん）素数を作る"""
     while True:
-        top = 1 << (bits - 1)   # 最上位のビット
+        # 最上位のビット
+        top = 1 << (bits - 1)
         n = rng.getrandbits(bits) | top | 1
         if is_probable_prime(n):
             return n
@@ -1281,7 +1450,8 @@ print(len(str(p512)), "桁の素数", str(p512)[:30], "…")
 
 
 p, g = 23, 5
-a, b = 6, 15                    # それぞれの秘密
+# それぞれの秘密
+a, b = 6, 15
 A, B = pow(g, a, p), pow(g, b, p)
 print(f"アリスが送る A = {A}、ボブが送る B = {B}")
 print(f"アリスの計算 {pow(B, a, p)}")
@@ -1299,7 +1469,8 @@ def safe_prime(bits, rng):
 
 P_DH = safe_prime(256, random.Random(15))
 Q_DH = (P_DH - 1) // 2          # 素数 q
-G_DH = 4                        # 2 の 2 乗：位数 q の元
+# 2 の 2 乗：位数 q の元
+G_DH = 4
 r = random.Random(16)
 a = r.randrange(2, Q_DH)
 b = r.randrange(2, Q_DH)
@@ -1318,12 +1489,15 @@ def bsgs(g, y, p, n):
     """g^x ≡ y (mod p) となる x（0 ≤ x < n）を探す"""
     m = math.isqrt(n) + 1
     table, x = {}, 1
-    for j in range(m):              # ベビーステップ
+    # ベビーステップ
+    for j in range(m):
         table.setdefault(x, j)
         x = x * g % p
-    step = pow(g, -m, p)            # g^(-m)
+    # g^(-m)
+    step = pow(g, -m, p)
     gamma = y
-    for i in range(m):              # ジャイアントステップ
+    # ジャイアントステップ
+    for i in range(m):
         if gamma in table:
             return i * m + table[gamma]
         gamma = gamma * step % p
@@ -1341,7 +1515,8 @@ print(f"p は {p40.bit_length()} ビット、見つけた x で "
 # ── 9.3 小さい部分群攻撃 ────────
 
 
-SMALL = []              # 第7章 PRIMES の小さい素数
+# 第7章 PRIMES の小さい素数
+SMALL = []
 prod = 1
 for q in PRIMES[1:]:
     SMALL.append(q)
@@ -1350,7 +1525,8 @@ for q in PRIMES[1:]:
         break
 
 rng = random.Random(19)
-while True:         # p - 1 = 2 × 小さな素数の積 × k
+# p - 1 = 2 × 小さな素数の積 × k
+while True:
     k = rng.getrandbits(160)
     P_BAD = 2 * prod * k + 1
     if is_probable_prime(P_BAD):
@@ -1372,13 +1548,16 @@ print(f"p - 1 の小さな素因数 {len(SMALL)} 個"
 
 rems = []
 for r_ in SMALL:
-    while True:                     # 位数 r_ の元を作る
+    # 位数 r_ の元を作る
+    while True:
         h = pow(rng.randrange(2, P_BAD - 1),
                 (P_BAD - 1) // r_, P_BAD)
         if h != 1:
             break
-    reply = bob_reply(h)            # ボブに h を送る
-    for t in range(r_):             # 返事に合う t を探す
+    # ボブに h を送る
+    reply = bob_reply(h)
+    # 返事に合う t を探す
+    for t in range(r_):
         s = pow(h, t, P_BAD)
         k = sha256(s.to_bytes(32, "big"))
         if hmac_sha256(k, b"hello") == reply:
@@ -1470,7 +1649,8 @@ print(rsa_verify(b"pay bob 900 yen", sig, N, E))
 # ── 10.4 教科書どおりの RSA を破る ────────
 
 
-answer = pow(to_int(b"no"), E, N)       # 送られた暗号文
+# 送られた暗号文
+answer = pow(to_int(b"no"), E, N)
 for guess in [b"yes", b"no"]:
     if pow(to_int(guess), E, N) == answer:
         print("中身は", guess)
@@ -1489,8 +1669,10 @@ cube = crt(cts, [k[0] for k in keys])
 print(to_bytes(icbrt(cube))[:40])
 
 
-c = pow(100, E, N)                      # 「100 円払う」
-c2 = c * pow(2, E, N) % N       # イブが書き換える
+# 「100 円払う」
+c = pow(100, E, N)
+# イブが書き換える
+c2 = c * pow(2, E, N) % N
 print(pow(c2, D, N))
 
 
@@ -1508,14 +1690,19 @@ def convergents(a, b):
         yield h1, k1
 
 
+print(list(convergents(17, 3120)))
+
+
 def wiener(e, n):
     """d が小さすぎる RSA の鍵から、d を求める"""
     for k, d in convergents(e, n):
         if k == 0 or (e * d - 1) % k:
             continue
         phi_n = (e * d - 1) // k
-        s = n - phi_n + 1               # = p + q
-        disc = s * s - 4 * n            # (p - q)^2
+        # = p + q
+        s = n - phi_n + 1
+        # (p - q)^2
+        disc = s * s - 4 * n
         root = math.isqrt(max(disc, 0))
         if disc >= 0 and root * root == disc:
             return d
@@ -1526,7 +1713,8 @@ rng = random.Random(26)
 p, q = random_prime(512, rng), random_prime(512, rng)
 nw, phw = p * q, (p - 1) * (q - 1)
 while True:
-    dw = rng.getrandbits(250) | 1       # 小さすぎる d
+    # 小さすぎる d
+    dw = rng.getrandbits(250) | 1
     if math.gcd(dw, phw) == 1:
         break
 ew = pow(dw, -1, phw)
@@ -1538,7 +1726,8 @@ print("公開鍵だけから d を当てた:", wiener(ew, nw) == dw)
 # ── 10.6 OAEP：でたらめを混ぜて詰める ────────
 
 
-H_LEN = 32                      # SHA-256 の長さ
+# SHA-256 の長さ
+H_LEN = 32
 
 
 def mgf1(seed, length):
@@ -1619,7 +1808,8 @@ print(pts[:4], "…")
 # ── 11.2 点の足し算 ────────
 
 
-INF = None                              # 無限遠点
+# 無限遠点
+INF = None
 
 
 def ec_add(P, Q, a, p):
@@ -1630,7 +1820,8 @@ def ec_add(P, Q, a, p):
         return P
     (x1, y1), (x2, y2) = P, Q
     if x1 == x2 and (y1 + y2) % p == 0:
-        return INF                      # P + (-P)
+        # P + (-P)
+        return INF
     if P == Q:
         lam = (3 * x1 * x1 + a) * pow(2 * y1, -1, p)
     else:
@@ -1732,7 +1923,8 @@ print(ecdsa_verify(b"firmware v9.99", sig, PUB))
 # ── 11.6 同じ乱数で 2 回署名すると ────────
 
 
-K_FIXED = rng.randrange(1, SECP_N)  # k が固定
+# k が固定
+K_FIXED = rng.randrange(1, SECP_N)
 m1, m2 = b"game A v1.00", b"system update 3.15"
 r1, s1 = ecdsa_sign(m1, SIGN_KEY, K_FIXED)
 r2, s2 = ecdsa_sign(m2, SIGN_KEY, K_FIXED)
@@ -1796,8 +1988,10 @@ def check_cert(cert, ca_pub):
 
 
 rng = random.Random(31)
-CA_KEY, CA_PUB = keypair(rng)       # 認証局
-BANK_KEY, BANK_PUB = keypair(rng)   # 銀行のサーバー
+# 認証局
+CA_KEY, CA_PUB = keypair(rng)
+# 銀行のサーバー
+BANK_KEY, BANK_PUB = keypair(rng)
 BANK = "bank.example"
 BANK_CERT = make_cert(BANK, BANK_PUB, CA_KEY)
 print(check_cert(BANK_CERT, CA_PUB))
@@ -1879,8 +2073,10 @@ def factor_by_order(N, a):
     """a の位数から N を分解する（位数は総当たりで求める）"""
     g = math.gcd(a, N)
     if g != 1:
-        return g                # 運よく約数を引いた
-    r = order(a, N)             # ここが量子で速くなる
+        # 運よく約数を引いた
+        return g
+    # ここが量子で速くなる
+    r = order(a, N)
     if r % 2:
         return None
     h = pow(a, r // 2, N)
@@ -1909,7 +2105,8 @@ def shor_distribution(N, a, Q, x0_value=1):
           if pow(a, x, N) == x0_value]
     amp = 1 / math.sqrt(len(xs))
     probs = []
-    for y in range(Q):                  # フーリエ変換
+    # フーリエ変換
+    for y in range(Q):
         s = sum(cmath.exp(2j * math.pi * x * y / Q)
                 for x in xs)
         probs.append(abs(s * amp / math.sqrt(Q)) ** 2)
@@ -1988,55 +2185,65 @@ print("本当の s:", s)
 # ── 14.3 小さすぎる LWE は、格子の道具で解ける ────────
 
 
+def dot(u, v):
+    return sum(x * y for x, y in zip(u, v))
+
+
+def gram_schmidt(B):
+    """基底 B を、互いに直交する向き Bs と係数 mu に分ける"""
+    n = len(B)
+    Bs = []
+    mu = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        v = [float(x) for x in B[i]]
+        for j in range(i):
+            c = dot(B[i], Bs[j]) / dot(Bs[j], Bs[j])
+            mu[i][j] = c
+            v = [x - c * y for x, y in zip(v, Bs[j])]
+        Bs.append(v)
+    return Bs, mu
+
+
 def lll(B, delta=0.99):
     """LLL アルゴリズム：基底 B を短く、直交に近づける"""
     B = [row[:] for row in B]
-    k_max = len(B)
-    def dot(u, v):
-        return sum(x * y for x, y in zip(u, v))
-    def gram_schmidt():
-        Bs = []
-        mu = [[0.0] * k_max for _ in range(k_max)]
-        for i in range(k_max):
-            v = [float(x) for x in B[i]]
-            for j in range(i):
-                c = dot(B[i], Bs[j])
-                c /= dot(Bs[j], Bs[j])
-                mu[i][j] = c
-                v = [x - c * y
-                     for x, y in zip(v, Bs[j])]
-            Bs.append(v)
-        return Bs, mu
-    Bs, mu = gram_schmidt()
+    Bs, mu = gram_schmidt(B)
     k = 1
-    while k < k_max:
-        for j in range(k - 1, -1, -1):  # 長さを減らす
+    while k < len(B):
+        # 長さを減らす（サイズ簡約）
+        for j in range(k - 1, -1, -1):
             c = round(mu[k][j])
             if c:
                 B[k] = [x - c * y
                         for x, y in zip(B[k], B[j])]
-                Bs, mu = gram_schmidt()
+                Bs, mu = gram_schmidt(B)
         lhs = dot(Bs[k], Bs[k])
         prev = dot(Bs[k - 1], Bs[k - 1])
         rhs = (delta - mu[k][k - 1] ** 2) * prev
         if lhs >= rhs:
             k += 1
-        else:                   # 入れ替える
+        else:
+            # 入れ替える
             B[k], B[k - 1] = B[k - 1], B[k]
-            Bs, mu = gram_schmidt()
+            Bs, mu = gram_schmidt(B)
             k = max(k - 1, 1)
     return B
+
+
+print(lll([[3, 1], [2, 2]]))
 
 
 def lwe_lattice(A, b, q):
     """(s, e, 1) が短いベクトルになる格子の基底"""
     n, m = len(A[0]), len(A)
     basis = []
-    for j in range(n):              # s の各成分
+    # s の各成分
+    for j in range(n):
         row = [1 if t == j else 0 for t in range(n)]
         row += [(-A[i][j]) % q for i in range(m)]
         basis.append(row + [0])
-    for i in range(m):          # q の倍数を足し引きする分
+    # q の倍数を足し引きする分
+    for i in range(m):
         row = [0] * n
         row += [q if t == i else 0 for t in range(m)]
         basis.append(row + [0])
@@ -2046,7 +2253,8 @@ def lwe_lattice(A, b, q):
 
 reduced = lll(lwe_lattice(A, b, q))
 for v in reduced:
-    if abs(v[-1]) == 1:         # 最後の成分が ±1
+    # 最後の成分が ±1
+    if abs(v[-1]) == 1:
         cand = [v[-1] * x for x in v[:n]]
         if cand == s:
             print("秘密 s を見つけた:", cand)
@@ -2107,7 +2315,8 @@ def kem_encrypt(pk, bits, rng):
     A, t = pk
     r = [small(rng, 3) for _ in range(KK)]
     e1 = [small(rng, 2) for _ in range(KK)]
-    cols = [[A[j][i] for j in range(KK)]   # A の転置
+    # A の転置
+    cols = [[A[j][i] for j in range(KK)]
             for i in range(KK)]
     u = [padd(dot_poly(cols[i], r), e1[i])
          for i in range(KK)]
@@ -2127,7 +2336,8 @@ def kem_decrypt(s, ct):
 rng = random.Random(33)
 pk, sk = kem_keygen(rng)
 
-secret = rng.randbytes(32)      # アリスが作る 256 ビット
+# アリスが作る 256 ビット
+secret = rng.randbytes(32)
 bits = [(secret[i // 8] >> (i % 8)) & 1
         for i in range(KN)]
 ct = kem_encrypt(pk, bits, rng)
@@ -2138,7 +2348,8 @@ back = bytes(sum(got[8 * i + j] << j
 print("同じ 256 ビットを共有:", back == secret)
 print("共通の鍵", sha256(secret).hex()[:32], "…")
 
-size_t = KK * KN * 12 // 8      # 係数は 12 ビットで足りる
+# 係数は 12 ビットで足りる
+size_t = KK * KN * 12 // 8
 print(f"t は {size_t} バイト")
 print(f"A を 32 バイトの種から作れば、公開鍵は "
       f"{size_t + 32} バイト")
@@ -2171,7 +2382,8 @@ def add(P, Q):
 
 def schnorr_round(x, X, rng, cheat=False):
     """シュノアの識別を 1 回行い、通ったかを返す"""
-    if cheat:                       # x を知らないペギー
+    # x を知らないペギー
+    if cheat:
         guess_c = rng.randrange(SECP_N)
         s = rng.randrange(SECP_N)
         # 問いかけを guess_c と当て推量して、R を逆算する
@@ -2180,7 +2392,8 @@ def schnorr_round(x, X, rng, cheat=False):
     else:
         r = rng.randrange(1, SECP_N)
         R = mul(r)
-    c = rng.randrange(SECP_N)       # ヴィクターの問いかけ
+    # ヴィクターの問いかけ
+    c = rng.randrange(SECP_N)
     if not cheat:
         s = (r + c * x) % SECP_N
     lhs = mul(s)
@@ -2207,7 +2420,8 @@ def simulate(X, rng):
     """x を知らずに、本物と見分けのつかないやり取りを作る"""
     c = rng.randrange(SECP_N)
     s = rng.randrange(SECP_N)
-    R = add(mul(s), mul(SECP_N - c, X))     # sG - cX
+    # sG - cX
+    R = add(mul(s), mul(SECP_N - c, X))
     return R, c, s
 
 
@@ -2219,7 +2433,8 @@ print("x を知らずに作ったやり取りも、確認を通る:", ok)
 # ── 15.4 同じ約束で 2 回答えると ────────
 
 
-r = rng.randrange(1, SECP_N)   # r を使い回す
+# r を使い回す
+r = rng.randrange(1, SECP_N)
 c1, c2 = rng.randrange(SECP_N), rng.randrange(SECP_N)
 s1 = (r + c1 * PEGGY_X) % SECP_N
 s2 = (r + c2 * PEGGY_X) % SECP_N
@@ -2241,6 +2456,11 @@ def schnorr_sign(msg, x, rng):
 
 def schnorr_verify(msg, sig, X):
     R, s = sig
+    # 第11章の ecdsa_verify と同じく、届いた値を先に確かめる
+    if R is INF or not on_curve(R):
+        return False
+    if not 0 < s < SECP_N:
+        return False
     c = to_int(sha256(point_bytes(R) + point_bytes(X)
                       + msg)) % SECP_N
     return mul(s) == add(R, mul(c, X))
@@ -2260,8 +2480,10 @@ for m in [b"send 1 btc to bob", b"send 9 btc to eve"]:
 
 def ind_cpa_game(encrypt, rounds, rng):
     """IND-CPA のゲーム：攻撃者が当てた割合を返す"""
-    m0 = b"A" * 32                  # 同じブロックが 2 つ
-    m1 = b"A" * 16 + b"B" * 16      # 違うブロックが 2 つ
+    # 同じブロックが 2 つ
+    m0 = b"A" * 32
+    # 違うブロックが 2 つ
+    m1 = b"A" * 16 + b"B" * 16
     wins = 0
     for _ in range(rounds):
         b = rng.getrandbits(1)
@@ -2283,7 +2505,8 @@ def enc_ecb(m):
 
 def enc_cbc(m):
     iv = rng.randbytes(16)
-    return cbc_encrypt(m, key, iv)  # IV 込みの暗号文
+    # IV 込みの暗号文
+    return cbc_encrypt(m, key, iv)
 
 
 for name, enc in [("ECB", enc_ecb), ("CBC", enc_cbc)]:

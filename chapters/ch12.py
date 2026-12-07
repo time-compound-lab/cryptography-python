@@ -45,8 +45,10 @@ def check_cert(cert, ca_pub):
 
 
 rng = random.Random(31)
-CA_KEY, CA_PUB = keypair(rng)       # 認証局
-BANK_KEY, BANK_PUB = keypair(rng)   # 銀行のサーバー
+# 認証局
+CA_KEY, CA_PUB = keypair(rng)
+# 銀行のサーバー
+BANK_KEY, BANK_PUB = keypair(rng)
 BANK = "bank.example"
 BANK_CERT = make_cert(BANK, BANK_PUB, CA_KEY)
 print(check_cert(BANK_CERT, CA_PUB))

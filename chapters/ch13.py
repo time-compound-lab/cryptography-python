@@ -11,8 +11,10 @@ def factor_by_order(N, a):
     """a の位数から N を分解する（位数は総当たりで求める）"""
     g = math.gcd(a, N)
     if g != 1:
-        return g                # 運よく約数を引いた
-    r = order(a, N)             # ここが量子で速くなる
+        # 運よく約数を引いた
+        return g
+    # ここが量子で速くなる
+    r = order(a, N)
     if r % 2:
         return None
     h = pow(a, r // 2, N)
@@ -41,7 +43,8 @@ def shor_distribution(N, a, Q, x0_value=1):
           if pow(a, x, N) == x0_value]
     amp = 1 / math.sqrt(len(xs))
     probs = []
-    for y in range(Q):                  # フーリエ変換
+    # フーリエ変換
+    for y in range(Q):
         s = sum(cmath.exp(2j * math.pi * x * y / Q)
                 for x in xs)
         probs.append(abs(s * amp / math.sqrt(Q)) ** 2)

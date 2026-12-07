@@ -57,14 +57,17 @@ def padlock():
             dist = (dx * dx + dy * dy) ** 0.5
             ring = 18 <= dist <= 28
             if ring and y <= 46:
-                img[y * W + x] = 120    # つる
+                # つる
+                img[y * W + x] = 120
             if 32 <= x < 96 and 46 <= y < 88:
-                img[y * W + x] = 40     # 本体
+                # 本体
+                img[y * W + x] = 40
             round_part = dx * dx + (y - 62) ** 2 <= 49
             slot = abs(dx) <= 3 and 62 <= y <= 78
             hole = round_part or slot
             if hole:
-                img[y * W + x] = 240    # 鍵穴
+                # 鍵穴
+                img[y * W + x] = 240
     return bytes(img)
 
 
@@ -87,7 +90,8 @@ def cbc_encrypt(data, key, iv):
     for b in blocks(pad(data)):
         prev = aes_encrypt(xor(b, prev), key)
         out.append(prev)
-    return b"".join(out)            # IV を先頭に付ける
+    # IV を先頭に付ける
+    return b"".join(out)
 
 
 def cbc_decrypt(ct, key):
@@ -149,17 +153,21 @@ print(oracle(CAPTURED))
 
 def recover_block(prev, c):
     """オラクルだけを使って、ブロック c の平文を取り出す"""
-    mid = [0] * BLOCK           # 中間値 d（後ろから）
+    # 中間値 d（後ろから）
+    mid = [0] * BLOCK
     for pos in range(BLOCK - 1, -1, -1):
-        n = BLOCK - pos         # 作りたいパディング
+        # 作りたいパディング
+        n = BLOCK - pos
         for g in range(256):
             f = bytearray(BLOCK)
             for j in range(pos + 1, BLOCK):
-                f[j] = mid[j] ^ n   # 後ろを n に合わせる
+                # 後ろを n に合わせる
+                f[j] = mid[j] ^ n
             f[pos] = g
             if not oracle(bytes(f) + c):
                 continue
-            if pos == BLOCK - 1:  # 偶然の 02 02 を除く
+            # 偶然の 02 02 を除く
+            if pos == BLOCK - 1:
                 f[pos - 1] ^= 1
                 if not oracle(bytes(f) + c):
                     continue

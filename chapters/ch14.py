@@ -52,55 +52,65 @@ print("本当の s:", s)
 # ── 14.3 小さすぎる LWE は、格子の道具で解ける ────────
 
 
+def dot(u, v):
+    return sum(x * y for x, y in zip(u, v))
+
+
+def gram_schmidt(B):
+    """基底 B を、互いに直交する向き Bs と係数 mu に分ける"""
+    n = len(B)
+    Bs = []
+    mu = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        v = [float(x) for x in B[i]]
+        for j in range(i):
+            c = dot(B[i], Bs[j]) / dot(Bs[j], Bs[j])
+            mu[i][j] = c
+            v = [x - c * y for x, y in zip(v, Bs[j])]
+        Bs.append(v)
+    return Bs, mu
+
+
 def lll(B, delta=0.99):
     """LLL アルゴリズム：基底 B を短く、直交に近づける"""
     B = [row[:] for row in B]
-    k_max = len(B)
-    def dot(u, v):
-        return sum(x * y for x, y in zip(u, v))
-    def gram_schmidt():
-        Bs = []
-        mu = [[0.0] * k_max for _ in range(k_max)]
-        for i in range(k_max):
-            v = [float(x) for x in B[i]]
-            for j in range(i):
-                c = dot(B[i], Bs[j])
-                c /= dot(Bs[j], Bs[j])
-                mu[i][j] = c
-                v = [x - c * y
-                     for x, y in zip(v, Bs[j])]
-            Bs.append(v)
-        return Bs, mu
-    Bs, mu = gram_schmidt()
+    Bs, mu = gram_schmidt(B)
     k = 1
-    while k < k_max:
-        for j in range(k - 1, -1, -1):  # 長さを減らす
+    while k < len(B):
+        # 長さを減らす（サイズ簡約）
+        for j in range(k - 1, -1, -1):
             c = round(mu[k][j])
             if c:
                 B[k] = [x - c * y
                         for x, y in zip(B[k], B[j])]
-                Bs, mu = gram_schmidt()
+                Bs, mu = gram_schmidt(B)
         lhs = dot(Bs[k], Bs[k])
         prev = dot(Bs[k - 1], Bs[k - 1])
         rhs = (delta - mu[k][k - 1] ** 2) * prev
         if lhs >= rhs:
             k += 1
-        else:                   # 入れ替える
+        else:
+            # 入れ替える
             B[k], B[k - 1] = B[k - 1], B[k]
-            Bs, mu = gram_schmidt()
+            Bs, mu = gram_schmidt(B)
             k = max(k - 1, 1)
     return B
+
+
+print(lll([[3, 1], [2, 2]]))
 
 
 def lwe_lattice(A, b, q):
     """(s, e, 1) が短いベクトルになる格子の基底"""
     n, m = len(A[0]), len(A)
     basis = []
-    for j in range(n):              # s の各成分
+    # s の各成分
+    for j in range(n):
         row = [1 if t == j else 0 for t in range(n)]
         row += [(-A[i][j]) % q for i in range(m)]
         basis.append(row + [0])
-    for i in range(m):          # q の倍数を足し引きする分
+    # q の倍数を足し引きする分
+    for i in range(m):
         row = [0] * n
         row += [q if t == i else 0 for t in range(m)]
         basis.append(row + [0])
@@ -110,7 +120,8 @@ def lwe_lattice(A, b, q):
 
 reduced = lll(lwe_lattice(A, b, q))
 for v in reduced:
-    if abs(v[-1]) == 1:         # 最後の成分が ±1
+    # 最後の成分が ±1
+    if abs(v[-1]) == 1:
         cand = [v[-1] * x for x in v[:n]]
         if cand == s:
             print("秘密 s を見つけた:", cand)
@@ -171,7 +182,8 @@ def kem_encrypt(pk, bits, rng):
     A, t = pk
     r = [small(rng, 3) for _ in range(KK)]
     e1 = [small(rng, 2) for _ in range(KK)]
-    cols = [[A[j][i] for j in range(KK)]   # A の転置
+    # A の転置
+    cols = [[A[j][i] for j in range(KK)]
             for i in range(KK)]
     u = [padd(dot_poly(cols[i], r), e1[i])
          for i in range(KK)]
@@ -191,7 +203,8 @@ def kem_decrypt(s, ct):
 rng = random.Random(33)
 pk, sk = kem_keygen(rng)
 
-secret = rng.randbytes(32)      # アリスが作る 256 ビット
+# アリスが作る 256 ビット
+secret = rng.randbytes(32)
 bits = [(secret[i // 8] >> (i % 8)) & 1
         for i in range(KN)]
 ct = kem_encrypt(pk, bits, rng)
@@ -202,7 +215,8 @@ back = bytes(sum(got[8 * i + j] << j
 print("同じ 256 ビットを共有:", back == secret)
 print("共通の鍵", sha256(secret).hex()[:32], "…")
 
-size_t = KK * KN * 12 // 8      # 係数は 12 ビットで足りる
+# 係数は 12 ビットで足りる
+size_t = KK * KN * 12 // 8
 print(f"t は {size_t} バイト")
 print(f"A を 32 バイトの種から作れば、公開鍵は "
       f"{size_t + 32} バイト")

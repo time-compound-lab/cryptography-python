@@ -28,7 +28,8 @@ print(pts[:4], "…")
 # ── 11.2 点の足し算 ────────
 
 
-INF = None                              # 無限遠点
+# 無限遠点
+INF = None
 
 
 def ec_add(P, Q, a, p):
@@ -39,7 +40,8 @@ def ec_add(P, Q, a, p):
         return P
     (x1, y1), (x2, y2) = P, Q
     if x1 == x2 and (y1 + y2) % p == 0:
-        return INF                      # P + (-P)
+        # P + (-P)
+        return INF
     if P == Q:
         lam = (3 * x1 * x1 + a) * pow(2 * y1, -1, p)
     else:
@@ -141,7 +143,8 @@ print(ecdsa_verify(b"firmware v9.99", sig, PUB))
 # ── 11.6 同じ乱数で 2 回署名すると ────────
 
 
-K_FIXED = rng.randrange(1, SECP_N)  # k が固定
+# k が固定
+K_FIXED = rng.randrange(1, SECP_N)
 m1, m2 = b"game A v1.00", b"system update 3.15"
 r1, s1 = ecdsa_sign(m1, SIGN_KEY, K_FIXED)
 r2, s2 = ecdsa_sign(m2, SIGN_KEY, K_FIXED)

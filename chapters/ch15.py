@@ -14,7 +14,8 @@ def add(P, Q):
 
 def schnorr_round(x, X, rng, cheat=False):
     """シュノアの識別を 1 回行い、通ったかを返す"""
-    if cheat:                       # x を知らないペギー
+    # x を知らないペギー
+    if cheat:
         guess_c = rng.randrange(SECP_N)
         s = rng.randrange(SECP_N)
         # 問いかけを guess_c と当て推量して、R を逆算する
@@ -23,7 +24,8 @@ def schnorr_round(x, X, rng, cheat=False):
     else:
         r = rng.randrange(1, SECP_N)
         R = mul(r)
-    c = rng.randrange(SECP_N)       # ヴィクターの問いかけ
+    # ヴィクターの問いかけ
+    c = rng.randrange(SECP_N)
     if not cheat:
         s = (r + c * x) % SECP_N
     lhs = mul(s)
@@ -50,7 +52,8 @@ def simulate(X, rng):
     """x を知らずに、本物と見分けのつかないやり取りを作る"""
     c = rng.randrange(SECP_N)
     s = rng.randrange(SECP_N)
-    R = add(mul(s), mul(SECP_N - c, X))     # sG - cX
+    # sG - cX
+    R = add(mul(s), mul(SECP_N - c, X))
     return R, c, s
 
 
@@ -62,7 +65,8 @@ print("x を知らずに作ったやり取りも、確認を通る:", ok)
 # ── 15.4 同じ約束で 2 回答えると ────────
 
 
-r = rng.randrange(1, SECP_N)   # r を使い回す
+# r を使い回す
+r = rng.randrange(1, SECP_N)
 c1, c2 = rng.randrange(SECP_N), rng.randrange(SECP_N)
 s1 = (r + c1 * PEGGY_X) % SECP_N
 s2 = (r + c2 * PEGGY_X) % SECP_N
@@ -84,6 +88,11 @@ def schnorr_sign(msg, x, rng):
 
 def schnorr_verify(msg, sig, X):
     R, s = sig
+    # 第11章の ecdsa_verify と同じく、届いた値を先に確かめる
+    if R is INF or not on_curve(R):
+        return False
+    if not 0 < s < SECP_N:
+        return False
     c = to_int(sha256(point_bytes(R) + point_bytes(X)
                       + msg)) % SECP_N
     return mul(s) == add(R, mul(c, X))

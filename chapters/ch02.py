@@ -14,7 +14,8 @@ def vigenere(text, key, sign=1):
         if c in ALPHA:
             k = ALPHA.index(key[i % len(key)])
             out.append(caesar(c, sign * k))
-            i += 1          # 英字のときだけ鍵を進める
+            # 英字のときだけ鍵を進める
+            i += 1
         else:
             out.append(c)
     return "".join(out)
@@ -94,8 +95,10 @@ for L in (6, 13, 26):
 # ── 2.5 機械で鍵を長くする：エニグマ ────────
 
 
-UPPER = string.ascii_uppercase      # "ABC...Z"
-ROTORS = {          # 配線と、切り欠きの位置
+# "ABC...Z"
+UPPER = string.ascii_uppercase
+# 配線と、切り欠きの位置
+ROTORS = {
     "I":   ("EKMFLGDQVZNTOWYHXUSPAIBRCJ", "Q"),
     "II":  ("AJDKSIRUXBLHWTMCQGZNPYFVOE", "E"),
     "III": ("BDFHJLCPRTXVZNYEIWGAKMUSQO", "V"),
@@ -104,7 +107,8 @@ REFLECTOR_B = "YRUHQSLDPXNGOKMIEBFZCWVJAT"
 
 def through(x, wiring, p, back=False):
     """回転位置 p のローターに、接点 x から電気を通す"""
-    c = (x + p) % 26        # ローター側の接点
+    # ローター側の接点
+    c = (x + p) % 26
     if back:
         return (wiring.index(UPPER[c]) - p) % 26
     return (UPPER.index(wiring[c]) - p) % 26
@@ -112,11 +116,13 @@ def through(x, wiring, p, back=False):
 def press(x, rotors, pos):
     """キー x を押したとき、電気が通る接点の番号の並び"""
     path = [x]
-    for i in (2, 1, 0):                 # 右→中→左
+    # 右→中→左
+    for i in (2, 1, 0):
         x = through(path[-1], rotors[i], pos[i])
         path.append(x)
     path.append(UPPER.index(REFLECTOR_B[path[-1]]))
-    for i in (0, 1, 2):                 # 左→中→右と戻る
+    # 左→中→右と戻る
+    for i in (0, 1, 2):
         x = through(path[-1], rotors[i], pos[i], True)
         path.append(x)
     return path
@@ -125,7 +131,8 @@ def press(x, rotors, pos):
 def step(pos, notch):
     """キーを押す直前に、ローターを回す"""
     left, mid, right = pos
-    if mid == notch[1]:                 # 二重送り
+    # 二重送り
+    if mid == notch[1]:
         left, mid = left + 1, mid + 1
     elif right == notch[2]:
         mid += 1

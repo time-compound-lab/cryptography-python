@@ -11,13 +11,22 @@ from cryptography.hazmat.primitives.ciphers import (
     aead,
 )
 from cryptography.hazmat.primitives.kdf import hkdf
+from cryptography.exceptions import InvalidTag
 
 # 1. 認証付き暗号（AES-256-GCM + AAD）
 key = aead.AESGCM.generate_key(bit_length=256)
-nonce = secrets.token_bytes(12)  # 毎回新しい 96 bit
-aad = b"header:v1"               # 改ざんのみ検出する文脈
-ct = aead.AESGCM(key).encrypt(nonce, b"secret", aad)
-pt = aead.AESGCM(key).decrypt(nonce, ct, aad)
+gcm = aead.AESGCM(key)
+# 毎回新しい 96 bit のノンス
+nonce = secrets.token_bytes(12)
+# 暗号化しないが守る文脈（鍵の ID と形式の版）
+aad = b"key-id:2026-12|v1"
+# ノンスを暗号文の頭に付けて保存する
+blob = nonce + gcm.encrypt(nonce, b"secret", aad)
+try:
+    pt = gcm.decrypt(blob[:12], blob[12:], aad)
+except InvalidTag:
+    # 改ざん・鍵違い。理由は相手に返さない
+    pt = None
 
 # 2. 共有秘密からの鍵導出（HKDF-SHA256）
 derived = hkdf.HKDF(

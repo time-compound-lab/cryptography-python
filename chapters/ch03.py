@@ -30,7 +30,8 @@ MSG1 = b"meet me at the north gate at nine tonight"
 MSG2 = b"the shipment arrives at the harbor monday"
 MSG3 = b"nothing to report, everything is quiet ok"
 msg = MSG1
-otp_key = secrets.token_bytes(len(msg))  # でたらめな鍵
+# でたらめな鍵
+otp_key = secrets.token_bytes(len(msg))
 ct = xor(msg, otp_key)
 print(len(msg), "バイト")
 print(xor(ct, otp_key).decode())
@@ -40,7 +41,8 @@ print(xor(ct, otp_key).decode())
 
 
 for g in [MSG1, MSG2, MSG3]:
-    fake_key = xor(ct, g)           # この平文になる鍵
+    # この平文になる鍵
+    fake_key = xor(ct, g)
     print(xor(ct, fake_key).decode())
 
 
@@ -48,11 +50,14 @@ for g in [MSG1, MSG2, MSG3]:
 
 
 m1, m2 = MSG1, MSG2
-key = random.Random(3).randbytes(len(m1))  # 1 本の鍵を
-c1 = xor(m1, key)                       # 2 回使った
+# 1 本の鍵を
+key = random.Random(3).randbytes(len(m1))
+# 2 回使った
+c1 = xor(m1, key)
 c2 = xor(m2, key)
 
-both = xor(c1, c2)          # m1 xor m2（鍵が消える）
+# m1 xor m2（鍵が消える）
+both = xor(c1, c2)
 crib = b" the "
 readable = set(b"abcdefghijklmnopqrstuvwxyz ")
 for i in range(len(both) - len(crib) + 1):
@@ -66,7 +71,8 @@ for i in range(len(both) - len(crib) + 1):
 
 server = random.Random(2026)
 tokens = [server.getrandbits(32) for _ in range(624)]
-secret_key = server.getrandbits(128)  # イブには見えない
+# イブには見えない
+secret_key = server.getrandbits(128)
 
 
 def untemper(y):
@@ -74,11 +80,13 @@ def untemper(y):
     y ^= y >> 18
     y ^= (y << 15) & 0xEFC60000
     x = y
-    for _ in range(5):      # 左へ 7 ずらした XOR を戻す
+    # 左へ 7 ずらした XOR を戻す
+    for _ in range(5):
         x = y ^ ((x << 7) & 0x9D2C5680)
     y = x & 0xFFFFFFFF
     x = y
-    for _ in range(3):          # y ^= y >> 11 を戻す
+    # y ^= y >> 11 を戻す
+    for _ in range(3):
         x = y ^ (x >> 11)
     return x & 0xFFFFFFFF
 

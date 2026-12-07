@@ -118,7 +118,8 @@ for bits in (16, 20, 24):
 # ── 7.4 秘密の前置きでは MAC にならない ────────
 
 
-MAC_KEY = b"k7#q-server-only"       # サーバーだけが知る
+# サーバーだけが知る
+MAC_KEY = b"k7#q-server-only"
 
 
 def naive_mac(m):
@@ -132,12 +133,16 @@ print(msg, tag.hex()[:16], "…")
 
 
 extra = b"&role=admin"
-done = len(MAC_KEY) + len(msg)   # 鍵の長さは分かる
-glue = md_pad(done)              # サーバーの詰め物
-forged = msg + glue + extra      # イブが送るもの
+# 鍵の長さは分かる
+done = len(MAC_KEY) + len(msg)
+# サーバーの詰め物
+glue = md_pad(done)
+# イブが送るもの
+forged = msg + glue + extra
 
 state = [int.from_bytes(tag[i:i + 4], "big")
-         for i in range(0, 32, 4)]  # タグ = 内部状態
+         # タグ = 内部状態
+         for i in range(0, 32, 4)]
 forged_tag = sha256(extra, state, done + len(glue))
 
 print(forged_tag == naive_mac(forged))
@@ -181,7 +186,8 @@ def etm_oracle(sealed):
     ct, tag = sealed[:-32], sealed[-32:]
     good = hmac_sha256(TAG_KEY, ct)
     if not hmac.compare_digest(tag, good):
-        return False        # パディングを見る前に捨てる
+        # パディングを見る前に捨てる
+        return False
     cbc_decrypt(ct, ENC_KEY)
     return True
 
@@ -190,7 +196,8 @@ def etm_oracle(sealed):
 sealed = seal(COOKIE, random.Random(13).randbytes(16))
 ct, tag = sealed[:-32], sealed[-32:]
 accepted = 0
-for g in range(256):    # 暗号文の 1 バイトを改ざん
+# 暗号文の 1 バイトを改ざん
+for g in range(256):
     tampered = bytearray(ct)
     tampered[-BLOCK - 1] = g
     if bytes(tampered) == ct:
@@ -198,3 +205,118 @@ for g in range(256):    # 暗号文の 1 バイトを改ざん
     if etm_oracle(bytes(tampered) + tag):
         accepted += 1
 print(f"受け付けられた改ざん {accepted} / 255")
+
+
+# ── 7.7 認証付き暗号 AES-GCM を作って、ノンスの使い回しで破る ────────
+
+
+R128 = 0xE1 << 120
+
+
+def gf128_mul(x, y):
+    """GF(2^128) の掛け算（GCM のビットの並べ方）"""
+    z = 0
+    for i in range(127, -1, -1):
+        if (x >> i) & 1:
+            z ^= y
+        # y に x を掛ける（右シフトが x 倍）
+        y = (y >> 1) ^ R128 if y & 1 else y >> 1
+    return z
+
+
+def ghash(h, aad, ct):
+    """AAD と暗号文を 16 バイトずつ、h の多項式に"""
+    def blocks(d):
+        d = d + bytes(-len(d) % 16)
+        return [d[i:i + 16]
+                for i in range(0, len(d), 16)]
+    lens = (len(aad) * 8).to_bytes(8, "big") \
+        + (len(ct) * 8).to_bytes(8, "big")
+    y = 0
+    for b in blocks(aad) + blocks(ct) + [lens]:
+        y = gf128_mul(y ^ int.from_bytes(b, "big"), h)
+    return y
+
+
+def gcm_encrypt(key, iv, pt, aad=b""):
+    """AES-GCM（iv は 12 バイト）。暗号文とタグを返す"""
+    assert len(iv) == 12
+    h = aes_encrypt(bytes(16), key)
+    h = int.from_bytes(h, "big")
+    j0 = iv + (1).to_bytes(4, "big")
+    ct = bytearray()
+    for i in range(0, len(pt), 16):
+        ctr = iv + (2 + i // 16).to_bytes(4, "big")
+        ct += xor(pt[i:i + 16], aes_encrypt(ctr, key))
+    s = int.from_bytes(aes_encrypt(j0, key), "big")
+    tag = (ghash(h, aad, ct) ^ s).to_bytes(16, "big")
+    return bytes(ct), tag
+
+
+# SP 800-38D の元になった GCM の仕様書の Test Case 2
+ct, tag = gcm_encrypt(bytes(16), bytes(12), bytes(16))
+print(ct.hex())
+print(tag.hex())
+
+
+import hmac
+
+
+def gcm_decrypt(key, iv, ct, tag, aad=b""):
+    """タグが合わなければ、復号せずに None を返す"""
+    h = aes_encrypt(bytes(16), key)
+    h = int.from_bytes(h, "big")
+    j0 = iv + (1).to_bytes(4, "big")
+    s = int.from_bytes(aes_encrypt(j0, key), "big")
+    good = (ghash(h, aad, ct) ^ s).to_bytes(16, "big")
+    if not hmac.compare_digest(tag, good):
+        return None
+    pt = bytearray()
+    for i in range(0, len(ct), 16):
+        ctr = iv + (2 + i // 16).to_bytes(4, "big")
+        pt += xor(ct[i:i + 16], aes_encrypt(ctr, key))
+    return bytes(pt)
+
+
+GCM_KEY = random.Random(21).randbytes(16)
+iv = random.Random(22).randbytes(12)
+p1 = b"pay 0100 to bob."
+p2 = b"pay 0250 to amy."
+# 同じ鍵で、同じ iv を 2 回使ってしまった
+c1, t1 = gcm_encrypt(GCM_KEY, iv, p1)
+c2, t2 = gcm_encrypt(GCM_KEY, iv, p2)
+print(xor(c1, c2) == xor(p1, p2))
+
+
+def gf128_pow(x, e):
+    r = 1 << 127
+    while e:
+        if e & 1:
+            r = gf128_mul(r, x)
+        x = gf128_mul(x, x)
+        e >>= 1
+    return r
+
+
+def num(b):
+    """16 バイトを 128 ビットの数に"""
+    return int.from_bytes(b, "big")
+
+
+# t1 ^ t2 = (c1 ^ c2)・h^2 から h^2 を求める
+d = num(xor(c1, c2))
+inv = gf128_pow(d, 2**128 - 2)
+h2 = gf128_mul(num(xor(t1, t2)), inv)
+# 2^128 個の元の体では、平方根は 2^127 乗
+h = gf128_pow(h2, 2**127)
+real = num(aes_encrypt(bytes(16), GCM_KEY))
+print("認証用の鍵 h を復元:", h == real)
+
+
+# 残りの仮面 s = E(j0) も、1 通目から求まる
+s = num(t1) ^ ghash(h, b"", c1)
+# 平文 p1 を知っていれば、好きな文に書き換えられる
+fake = b"pay 9999 to eve."
+c3 = xor(c1, xor(p1, fake))
+t3 = (ghash(h, b"", c3) ^ s).to_bytes(16, "big")
+print(gcm_decrypt(GCM_KEY, iv, c3, t3))

@@ -8,7 +8,8 @@
 
 import string
 
-ALPHA = string.ascii_lowercase      # "abc...z"
+# "abc...z"
+ALPHA = string.ascii_lowercase
 
 
 def caesar(text, k):
@@ -154,7 +155,8 @@ def climb(ct, start, rng, steps=4000):
     key = dict(start)
     best = score(subst(ct, key))
     for _ in range(steps):
-        a, b = rng.sample(ALPHA, 2)   # 平文側の 2 文字
+        # 平文側の 2 文字
+        a, b = rng.sample(ALPHA, 2)
         inv = {v: k for k, v in key.items()}
         trial = dict(key)
         trial[inv[a]], trial[inv[b]] = b, a

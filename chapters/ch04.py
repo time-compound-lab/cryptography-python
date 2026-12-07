@@ -36,7 +36,8 @@ def spn_encrypt(p, keys, rounds=4):
     x = p
     for r in range(rounds - 1):
         x = perm(sub(x ^ keys[r]))
-    x = sub(x ^ keys[rounds - 1])  # 最後は並べ替えない
+    # 最後は並べ替えない
+    x = sub(x ^ keys[rounds - 1])
     return x ^ keys[rounds]
 
 
@@ -127,7 +128,8 @@ def nib(x, i):
 
 votes = Counter()
 for c1, c2 in pairs:
-    if (c1 ^ c2) & 0xF0F0:   # 1・3 番目に差 → 捨てる
+    # 1・3 番目に差 → 捨てる
+    if (c1 ^ c2) & 0xF0F0:
         continue
     for k1 in range(16):
         for k3 in range(16):
