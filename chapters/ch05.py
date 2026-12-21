@@ -136,7 +136,7 @@ def aes_encrypt(block, key):
     return bytes(s)
 
 
-# FIPS 197 付録 C.1 のテストベクタ
+# FIPS 197（2001 年の初版）付録 C.1 の例
 # 00 01 02 ... 0f
 key = bytes(range(16))
 pt = bytes.fromhex("0011223344556677"
