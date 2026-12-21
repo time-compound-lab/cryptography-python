@@ -14,12 +14,16 @@ ph = PasswordHasher(
     memory_cost=64 * 1024, time_cost=3, parallelism=4)
 
 users = {"alice": old.hash("correct-horse-battery")}
+# いない利用者には、代わりにこれを確かめる
+dummy = ph.hash("no such user")
 
 
 def login(name, password):
     try:
-        ph.verify(users[name], password)
+        ph.verify(users.get(name, dummy), password)
     except VerifyMismatchError:
+        return False
+    if name not in users:
         return False
     # 設定を重くした後の、初めてのログインで作り直す
     if ph.check_needs_rehash(users[name]):
@@ -28,6 +32,6 @@ def login(name, password):
 
 
 print(users["alice"].split("$")[3])
-print(login("alice", "wrong"))
+print(login("bob", "wrong"), login("alice", "wrong"))
 print(login("alice", "correct-horse-battery"))
 print(users["alice"].split("$")[3])

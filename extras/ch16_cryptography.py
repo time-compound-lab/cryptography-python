@@ -58,9 +58,11 @@ if not any(unseal(blob)[1] for blob in rows):
     del KEYS[b"k1"]
 print([unseal(blob)[0] for blob in rows])
 
+# 同じ鍵に別の ID を付けて、頭だけの書き換えを試す
+KEYS[b"k9"] = KEYS[b"k2"]
 # 最後の 1 ビットを変えたものと、ID を書き換えたもの
 for bad in [rows[0][:-1] + bytes([rows[0][-1] ^ 1]),
-            rows[0].replace(b"k2", b"k1", 1)]:
+            rows[0].replace(b"k2", b"k9", 1)]:
     try:
         unseal(bad)
     except ValueError as err:

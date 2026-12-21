@@ -161,7 +161,7 @@ gens = [g for g in range(1, 23) if order(g, 23) == 22]
 print(gens, len(gens), phi(22))
 
 
-for n in [561, 1105, 1729]:
+for n in [561, 1105, 1729, 56052361]:
     fermat = all(pow(a, n - 1, n) == 1
                  for a in range(2, 50)
                  if math.gcd(a, n) == 1)

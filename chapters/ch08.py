@@ -160,3 +160,6 @@ print(is_probable_prime(2 ** 127 - 1))
 print(is_probable_prime(561))
 p512 = random_prime(512, random.Random(14))
 print(len(str(p512)), "桁の素数", str(p512)[:30], "…")
+
+
+print([pow(2, 35 * 2 ** i, 561) for i in range(4)])
