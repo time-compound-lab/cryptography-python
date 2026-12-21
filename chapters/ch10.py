@@ -46,6 +46,48 @@ ct = pow(to_int(b"attack at dawn"), E, N)
 print(to_bytes(pow(ct, D, N)))
 
 
+def pollard_rho(n):
+    """n の約数を 1 つ探す。(約数, かかった歩数)"""
+    steps = 0
+    # 失敗したら c を変えてやり直す
+    for c in range(1, 100):
+        x = y = 2
+        g = 1
+        while g == 1:
+            # x は 1 歩、y は 2 歩進む
+            x = (x * x + c) % n
+            y = (y * y + c) % n
+            y = (y * y + c) % n
+            g = math.gcd(x - y, n)
+            steps += 1
+        if g != n:
+            return g, steps
+
+
+print(pollard_rho(3233))
+
+# アリスが 80 ビットの鍵を作る（イブは d を知らない）
+pub_n, pub_e, _ = rsa_keygen(80, random.Random(28))
+stolen = pow(to_int(b"attack!"), pub_e, pub_n)
+
+# イブ：公開鍵 (n, e) と暗号文だけから
+f_p, steps = pollard_rho(pub_n)
+f_q = pub_n // f_p
+d_eve = pow(pub_e, -1, (f_p - 1) * (f_q - 1))
+print(pub_n)
+print(f"  = {f_p} × {f_q}")
+print(to_bytes(pow(stolen, d_eve, pub_n)))
+
+
+rng = random.Random(28)
+for bits in [40, 60, 80]:
+    total = 0
+    for _ in range(10):
+        weak_n = rsa_keygen(bits, rng)[0]
+        total += pollard_rho(weak_n)[1]
+    print(f"{bits} ビット  平均 {total // 10:7,} 歩")
+
+
 # ── 10.3 署名 ────────
 
 

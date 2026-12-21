@@ -41,3 +41,14 @@ def enc_cbc(m):
 for name, enc in [("ECB", enc_ecb), ("CBC", enc_cbc)]:
     rate = ind_cpa_game(enc, 200, rng)
     print(f"{name}  当たった割合 {rate:.2f}")
+
+
+# ── 16.4 何を使えばよいか ────────
+
+
+import ssl
+
+ctx = ssl.create_default_context()
+print("証明書が必須:",
+      ctx.verify_mode == ssl.CERT_REQUIRED)
+print("名前も確かめる:", ctx.check_hostname)
