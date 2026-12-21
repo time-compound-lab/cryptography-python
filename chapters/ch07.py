@@ -95,8 +95,8 @@ import hashlib
 
 for data in [b"", b"abc", b"x" * 1000]:
     mine = sha256(data).hex()
-    ok = mine == hashlib.sha256(data).hexdigest()
-    print(mine[:32], "…", ok)
+    std = hashlib.sha256(data)
+    print(mine[:32], "…", mine == std.hexdigest())
 
 
 # ── 7.3 誕生日攻撃 ────────

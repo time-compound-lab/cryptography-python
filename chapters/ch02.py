@@ -120,7 +120,8 @@ def press(x, rotors, pos):
     for i in (2, 1, 0):
         x = through(path[-1], rotors[i], pos[i])
         path.append(x)
-    path.append(UPPER.index(REFLECTOR_B[path[-1]]))
+    y = REFLECTOR_B[path[-1]]
+    path.append(UPPER.index(y))
     # 左→中→右と戻る
     for i in (0, 1, 2):
         x = through(path[-1], rotors[i], pos[i], True)

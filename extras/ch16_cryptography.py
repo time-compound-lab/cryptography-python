@@ -13,12 +13,14 @@ key = aead.AESGCM.generate_key(bit_length=256)
 gcm = aead.AESGCM(key)
 # 毎回新しい 96 bit のノンス
 nonce = secrets.token_bytes(12)
-# 暗号化しないが守る文脈（鍵の ID と形式の版）
+# 鍵の ID と形式の版。暗号化しないが、AAD で守る
 aad = b"key-id:2026-12|v1"
-# ノンスを暗号文の頭に付けて保存する
-blob = nonce + gcm.encrypt(nonce, b"secret", aad)
+# 頭から、ID と版・ノンス・暗号文の順に保存する
+ct = gcm.encrypt(nonce, b"secret", aad)
+blob = aad + nonce + ct
+head, body = blob[:len(aad)], blob[len(aad):]
 try:
-    pt = gcm.decrypt(blob[:12], blob[12:], aad)
+    pt = gcm.decrypt(body[:12], body[12:], head)
 except InvalidTag:
     # 改ざん・鍵違い。理由は相手に返さない
     pt = None

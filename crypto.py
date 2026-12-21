@@ -307,7 +307,8 @@ def press(x, rotors, pos):
     for i in (2, 1, 0):
         x = through(path[-1], rotors[i], pos[i])
         path.append(x)
-    path.append(UPPER.index(REFLECTOR_B[path[-1]]))
+    y = REFLECTOR_B[path[-1]]
+    path.append(UPPER.index(y))
     # 左→中→右と戻る
     for i in (0, 1, 2):
         x = through(path[-1], rotors[i], pos[i], True)
@@ -1055,8 +1056,8 @@ import hashlib
 
 for data in [b"", b"abc", b"x" * 1000]:
     mine = sha256(data).hex()
-    ok = mine == hashlib.sha256(data).hexdigest()
-    print(mine[:32], "…", ok)
+    std = hashlib.sha256(data)
+    print(mine[:32], "…", mine == std.hexdigest())
 
 
 # ── 7.3 誕生日攻撃 ────────
@@ -1868,8 +1869,9 @@ SECP_G = (
         "029BFCDB2DCE28D959F2815B16F81798", 16),
     int("483ADA7726A3C4655DA4FBFC0E1108A8"
         "FD17B448A68554199C47D08FFB10D4B8", 16))
-SECP_N = int("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE"
-             "BAAEDCE6AF48A03BBFD25E8CD0364141", 16)
+SECP_N = int(
+    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE"
+    "BAAEDCE6AF48A03BBFD25E8CD0364141", 16)
 
 
 def on_curve(P):
