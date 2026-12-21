@@ -78,8 +78,8 @@ plain_kinds = len(set(blocks(PICTURE)))
 N_BLOCKS = len(PICTURE) // BLOCK
 ecb_kinds = len(set(blocks(ecb)[:N_BLOCKS]))
 print(f"ブロックの数 {N_BLOCKS}")
-print(f"平文の違うブロック   {plain_kinds} 種類")
-print(f"ECB の違うブロック   {ecb_kinds} 種類")
+print(f"違うブロック {plain_kinds} 種類（平文）")
+print(f"違うブロック {ecb_kinds} 種類（ECB）")
 
 
 # ── 6.3 前のブロックを混ぜる：CBC ────────
@@ -106,7 +106,7 @@ def cbc_decrypt(ct, key):
 iv = random.Random(7).randbytes(16)
 cbc = cbc_encrypt(PICTURE, IMG_KEY, iv)
 cbc_kinds = len(set(blocks(cbc)[1:N_BLOCKS + 1]))
-print(f"CBC の違うブロック   {cbc_kinds} 種類")
+print(f"違うブロック {cbc_kinds} 種類（CBC）")
 print(cbc_decrypt(cbc, IMG_KEY) == PICTURE)
 
 

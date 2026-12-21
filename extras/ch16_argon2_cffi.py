@@ -18,7 +18,7 @@ users = {"alice": old.hash("correct-horse-battery")}
 dummy = ph.hash("no such user")
 
 
-def login(name, password):
+def verified(name, password):
     try:
         ph.verify(users.get(name, dummy), password)
     except VerifyMismatchError:
@@ -29,6 +29,23 @@ def login(name, password):
     if ph.check_needs_rehash(users[name]):
         users[name] = ph.hash(password)
     return True
+
+
+# 外部ライブラリ（pip install argon2-cffi）
+import time
+
+# 失敗の返事を返すまでの秒数
+FAIL_TIME = 0.5
+
+
+def login(name, password):
+    start = time.monotonic()
+    if verified(name, password):
+        return True
+    # 失敗なら、決めた時間まで待ってから断る
+    spent = time.monotonic() - start
+    time.sleep(max(0, FAIL_TIME - spent))
+    return False
 
 
 print(users["alice"].split("$")[3])

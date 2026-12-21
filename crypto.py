@@ -857,8 +857,8 @@ plain_kinds = len(set(blocks(PICTURE)))
 N_BLOCKS = len(PICTURE) // BLOCK
 ecb_kinds = len(set(blocks(ecb)[:N_BLOCKS]))
 print(f"ブロックの数 {N_BLOCKS}")
-print(f"平文の違うブロック   {plain_kinds} 種類")
-print(f"ECB の違うブロック   {ecb_kinds} 種類")
+print(f"違うブロック {plain_kinds} 種類（平文）")
+print(f"違うブロック {ecb_kinds} 種類（ECB）")
 
 
 # ── 6.3 前のブロックを混ぜる：CBC ────────
@@ -885,7 +885,7 @@ def cbc_decrypt(ct, key):
 iv = random.Random(7).randbytes(16)
 cbc = cbc_encrypt(PICTURE, IMG_KEY, iv)
 cbc_kinds = len(set(blocks(cbc)[1:N_BLOCKS + 1]))
-print(f"CBC の違うブロック   {cbc_kinds} 種類")
+print(f"違うブロック {cbc_kinds} 種類（CBC）")
 print(cbc_decrypt(cbc, IMG_KEY) == PICTURE)
 
 
@@ -1593,7 +1593,7 @@ def valid_public(A, p):
     return 1 < A < p - 1 and pow(A, q, p) == 1
 
 
-print("本物の A   ", valid_public(A, P_DH))
+print("A          ", valid_public(A, P_DH))
 print("p - 1      ", valid_public(P_DH - 1, P_DH))
 print("1          ", valid_public(1, P_DH))
 
@@ -2108,7 +2108,7 @@ eve_cert = make_cert(BANK, EVE_PUB, EVE_KEY)
 
 attempts = [
     # 1. Y をすり替える。署名は銀行のものをそのまま
-    ("Y だけすり替え", EVE_Y, BANK_CERT, sig),
+    ("値だけすり替え", EVE_Y, BANK_CERT, sig),
     # 2. 自分の鍵で署名し直す。証明書は銀行のもの
     ("自分で署名　　", EVE_Y, BANK_CERT, eve_sig),
     # 3. 自分の証明書を自分で作る

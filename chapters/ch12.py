@@ -107,7 +107,7 @@ eve_cert = make_cert(BANK, EVE_PUB, EVE_KEY)
 
 attempts = [
     # 1. Y をすり替える。署名は銀行のものをそのまま
-    ("Y だけすり替え", EVE_Y, BANK_CERT, sig),
+    ("値だけすり替え", EVE_Y, BANK_CERT, sig),
     # 2. 自分の鍵で署名し直す。証明書は銀行のもの
     ("自分で署名　　", EVE_Y, BANK_CERT, eve_sig),
     # 3. 自分の証明書を自分で作る

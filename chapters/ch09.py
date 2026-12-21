@@ -136,6 +136,6 @@ def valid_public(A, p):
     return 1 < A < p - 1 and pow(A, q, p) == 1
 
 
-print("本物の A   ", valid_public(A, P_DH))
+print("A          ", valid_public(A, P_DH))
 print("p - 1      ", valid_public(P_DH - 1, P_DH))
 print("1          ", valid_public(1, P_DH))
