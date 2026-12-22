@@ -539,7 +539,7 @@ def ddt(box):
 
 T = ddt(SBOX)
 head = " ".join(f"{d:x}" for d in range(16))
-print("Δx\\Δy " + head)
+print("Δx\\Δy  " + head)
 for dx in (0x2, 0x4, 0xB):
     row = " ".join(f"{n:x}" if n else "."
                    for n in T[dx])
